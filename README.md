@@ -27,14 +27,17 @@ How you install a skill depends on which agent/tool you use. In general: clone t
 
 ## Claude Code
 
-This repo is also a Claude Code plugin marketplace — installs and updates through `/plugin`:
+Installs and updates through `/plugin`, from the [StafLoker/claude-plugins](https://github.com/StafLoker/claude-plugins) marketplace:
 
 ```
-/plugin marketplace add StafLoker/old-man
-/plugin install old-man@old-man
+/plugin marketplace add StafLoker/claude-plugins
+/plugin install old-man@stafloker
 ```
 
-Update later with `/plugin marketplace update old-man`, or check for updates from the `/plugin` menu.
+Update later with `/plugin marketplace update stafloker`, or check for updates from the `/plugin` menu.
+
+> [!NOTE]
+> Installed it before from this repo as `old-man@old-man`? Uninstall it and install it again from the marketplace above. This repo's own marketplace stays for now, so the old command keeps working.
 
 The plugin also ships session hooks (`hooks/hooks.json`) so the agent applies `old-man` on every code change instead of relying on the skill being picked up: one at session start tells it to load the skill, and one on every prompt reminds it of the key rules.
 
