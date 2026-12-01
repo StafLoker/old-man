@@ -36,9 +36,6 @@ Installs and updates through `/plugin`, from the [StafLoker/claude-plugins](http
 
 Update later with `/plugin marketplace update stafloker`, or check for updates from the `/plugin` menu.
 
-> [!NOTE]
-> Installed it before from this repo as `old-man@old-man`? Uninstall it and install it again from the marketplace above. This repo's own marketplace stays for now, so the old command keeps working.
-
 The plugin also ships session hooks (`hooks/hooks.json`) so the agent applies `old-man` on every code change instead of relying on the skill being picked up: one at session start tells it to load the skill, and one on every prompt reminds it of the key rules.
 
 ## Other agents / tools
