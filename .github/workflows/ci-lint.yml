@@ -1,10 +1,12 @@
-name: CI
+name: CI lint
 
 on:
   pull_request:
     branches: [main]
+    paths: ["lint/**", ".github/workflows/ci-lint.yml"]
   push:
     branches: [main]
+    paths: ["lint/**", ".github/workflows/ci-lint.yml"]
   workflow_call:
 
 permissions:
