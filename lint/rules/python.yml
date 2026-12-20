@@ -1,0 +1,65 @@
+id: py-break-in-loop
+language: python
+message: break inside a loop. Put the exit condition in the loop header (while cond and not found).
+rule:
+  kind: break_statement
+  inside:
+    any: [{kind: for_statement}, {kind: while_statement}]
+    stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
+---
+id: py-return-in-loop
+language: python
+message: return inside a loop. Put the exit condition in the loop header and return once, after it.
+rule:
+  kind: return_statement
+  inside:
+    any: [{kind: for_statement}, {kind: while_statement}]
+    stopBy: {any: [{kind: function_definition}, {kind: lambda}]}
+---
+id: py-nested-if
+language: python
+message: if nested inside if. Combine the conditions with and/or.
+rule:
+  kind: if_statement
+  not: {has: {any: [{kind: else_clause}, {kind: elif_clause}]}}
+  has:
+    field: consequence
+    kind: block
+    not: {has: {nthChild: 2}}
+    has: {kind: if_statement, nthChild: 1, not: {has: {any: [{kind: else_clause}, {kind: elif_clause}]}}}
+---
+id: py-too-many-params
+language: python
+message: 5+ parameters. Group them into a dataclass/struct, or justify the exception.
+rule:
+  kind: parameters
+  any:
+    - regex: '^\(\s*(self|cls)\s*,(((?:[^,{}\[\]]|\{[^{}]*\}|\[[^\[\]]*\])*,){4})\s*[^\s)]'
+    - all:
+        - regex: '^\((((?:[^,{}\[\]]|\{[^{}]*\}|\[[^\[\]]*\])*,){4})\s*[^\s)]'
+        - not: {regex: '^\(\s*(self|cls)\b'}
+---
+id: py-global-state
+language: python
+message: Module-level mutable state. Pass it in or own it in a class (UPPER_CASE constants are fine).
+rule:
+  kind: expression_statement
+  inside: {kind: module}
+  has: {kind: assignment, has: {field: left, kind: identifier, regex: '^_?[a-z]'}}
+---
+id: py-one-line-function
+language: python
+message: Function whose body is one return. Inline the expression where it is used.
+rule:
+  kind: function_definition
+  has:
+    field: body
+    kind: block
+    regex: '^return\s[\s\S]*$'
+---
+id: py-generic-error
+language: python
+message: Generic error. Use a specific error type the caller can tell apart.
+rule:
+  kind: raise_statement
+  regex: '^raise\s+(Exception|BaseException)\b'

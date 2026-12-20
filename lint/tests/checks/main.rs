@@ -1,0 +1,10 @@
+mod baseline;
+mod cli;
+mod common;
+mod complexity;
+mod config;
+mod duplication;
+mod exit_code;
+mod regressions;
+mod shape;
+mod suppress;

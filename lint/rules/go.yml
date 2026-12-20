@@ -1,0 +1,70 @@
+id: go-break-in-loop
+language: go
+message: break inside a loop. Put the exit condition in the for header.
+rule:
+  kind: break_statement
+  inside:
+    kind: for_statement
+    stopBy: {any: [{kind: function_declaration}, {kind: method_declaration}, {kind: func_literal}, {kind: expression_switch_statement}, {kind: type_switch_statement}, {kind: select_statement}]}
+---
+id: go-return-in-loop
+language: go
+message: return inside a loop. Put the exit condition in the for header and return once, after it.
+rule:
+  kind: return_statement
+  inside:
+    kind: for_statement
+    stopBy: {any: [{kind: function_declaration}, {kind: method_declaration}, {kind: func_literal}]}
+---
+id: go-nested-if
+language: go
+message: if nested inside if. Combine the conditions with && / ||.
+rule:
+  kind: if_statement
+  not: {has: {field: alternative, any: [{kind: block}, {kind: if_statement}]}}
+  has:
+    field: consequence
+    kind: block
+    has:
+      kind: statement_list
+      not: {has: {nthChild: 2}}
+      has: {kind: if_statement, nthChild: 1, not: {has: {field: alternative, any: [{kind: block}, {kind: if_statement}]}}}
+---
+id: go-too-many-params
+language: go
+message: 5+ parameters. Group them into a struct, or justify the exception.
+rule:
+  kind: parameter_list
+  regex: '^\((((?:[^,{}\[\]]|\{[^{}]*\}|\[[^\[\]]*\])*,){4})\s*[^\s)]'
+  inside: {any: [{kind: function_declaration}, {kind: method_declaration}]}
+---
+id: go-global-state
+language: go
+message: Package-level var. Pass it in or own it in a struct (sentinel Err* values are fine).
+rule:
+  kind: var_declaration
+  inside: {kind: source_file}
+  not:
+    has: {kind: var_spec, stopBy: end, has: {field: name, regex: '^(Err|err|_$)'}}
+---
+id: go-one-line-function
+language: go
+message: Function whose body is one return. Inline the expression where it is used.
+rule:
+  kind: function_declaration
+  has:
+    field: body
+    kind: block
+    regex: '^\{\s*return [^\n]*\s*\}$'
+  not:
+    has: {field: name, regex: '^New'}
+---
+id: go-generic-error
+language: go
+message: Generic error. Use a specific error type the caller can tell apart.
+rule:
+  kind: call_expression
+  regex: '^errors\.New\('
+  inside:
+    any: [{kind: function_declaration}, {kind: method_declaration}, {kind: func_literal}]
+    stopBy: end

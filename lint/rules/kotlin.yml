@@ -1,0 +1,72 @@
+id: kt-break-in-loop
+language: kotlin
+message: break inside a loop. Put the exit condition in the loop header, or use firstOrNull/takeWhile.
+rule:
+  kind: jump_expression
+  regex: '^break\b'
+  inside:
+    any: [{kind: for_statement}, {kind: while_statement}, {kind: do_while_statement}]
+    stopBy: {any: [{kind: function_declaration}, {kind: anonymous_function}]}
+---
+id: kt-return-in-loop
+language: kotlin
+message: return inside a loop. Put the exit condition in the loop header and return once, after it.
+rule:
+  kind: jump_expression
+  regex: '^return\b'
+  inside:
+    any: [{kind: for_statement}, {kind: while_statement}, {kind: do_while_statement}]
+    stopBy: {any: [{kind: function_declaration}, {kind: anonymous_function}]}
+---
+id: kt-nested-if
+language: kotlin
+message: if nested inside if. Combine the conditions with && / ||.
+rule:
+  kind: if_expression
+  not: {has: {field: alternative, kind: control_structure_body}}
+  has:
+    field: consequence
+    kind: control_structure_body
+    has:
+      kind: statements
+      not: {has: {nthChild: 2}}
+      has: {kind: if_expression, nthChild: 1, not: {has: {field: alternative, kind: control_structure_body}}}
+---
+id: kt-too-many-params
+language: kotlin
+message: 5+ parameters. Group them into a data class, or justify the exception (Compose modifier).
+rule:
+  kind: function_value_parameters
+  regex: '^\(((?:->|[^,(){}\[\]<>]|\([^()]*\)|\{[^{}]*\}|\[[^\[\]]*\]|<[^<>]*(?:<[^<>]*>[^<>]*)*>)*,){4}\s*[^\s)]'
+---
+id: kt-global-state
+language: kotlin
+message: Mutable state outside a class. Pass it in or own it in a class (const val and pure functions are fine).
+rule:
+  kind: property_declaration
+  regex: '^var\b'
+  any:
+    - inside: {kind: source_file}
+    - inside:
+        kind: class_body
+        inside: {any: [{kind: object_declaration}, {kind: companion_object}]}
+---
+id: kt-one-line-function
+language: kotlin
+message: Function whose body is one expression. Inline it where it is used (overrides are fine).
+rule:
+  kind: function_declaration
+  has:
+    kind: function_body
+    any:
+      - regex: '^=[^\n]*$'
+      - regex: '^\{\s*return [^\n]*\s*\}$'
+  not:
+    has: {kind: modifiers, regex: 'override'}
+---
+id: kt-generic-error
+language: kotlin
+message: Generic error. Use a specific error type the caller can tell apart.
+rule:
+  kind: jump_expression
+  regex: '^throw\s+(Exception|RuntimeException|Throwable)\s*\('

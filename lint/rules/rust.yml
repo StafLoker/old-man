@@ -1,0 +1,75 @@
+id: rust-break-in-loop
+language: rust
+message: break inside a loop. Put the exit condition in the loop header (while cond).
+rule:
+  kind: break_expression
+  inside:
+    any: [{kind: for_expression}, {kind: while_expression}, {kind: loop_expression}]
+    stopBy: {any: [{kind: function_item}, {kind: closure_expression}]}
+---
+id: rust-return-in-loop
+language: rust
+message: return inside a loop. Put the exit condition in the loop header and return once, after it.
+rule:
+  kind: return_expression
+  inside:
+    any: [{kind: for_expression}, {kind: while_expression}, {kind: loop_expression}]
+    stopBy: {any: [{kind: function_item}, {kind: closure_expression}]}
+---
+id: rust-nested-if
+language: rust
+message: if whose only content is another if (no else). Combine the conditions with &&.
+rule:
+  kind: if_expression
+  not: {has: {kind: else_clause}}
+  has:
+    field: consequence
+    kind: block
+    not: {has: {nthChild: 2}}
+    has:
+      nthChild: 1
+      any:
+        - kind: if_expression
+          not: {has: {kind: else_clause}}
+        - kind: expression_statement
+          has:
+            kind: if_expression
+            not: {has: {kind: else_clause}}
+---
+id: rust-too-many-params
+language: rust
+message: 5+ parameters. Group them into a struct, or justify the exception.
+rule:
+  kind: parameters
+  inside: {kind: function_item}
+  any:
+    - regex: '^\(\s*&?(mut\s+)?self\s*,(((?:->|[^,(){}\[\]<>]|\([^()]*\)|\{[^{}]*\}|\[[^\[\]]*\]|<[^<>]*(?:<[^<>]*>[^<>]*)*>)*,){4})\s*[^\s)]'
+    - all:
+        - regex: '^\((((?:->|[^,(){}\[\]<>]|\([^()]*\)|\{[^{}]*\}|\[[^\[\]]*\]|<[^<>]*(?:<[^<>]*>[^<>]*)*>)*,){4})\s*[^\s)]'
+        - not: {regex: '^\(\s*&?(mut\s+)?self\b'}
+---
+id: rust-global-state
+language: rust
+message: static mut. Pass the state in or own it in a struct (a Mutex-guarded static shared between threads is the exception).
+rule:
+  kind: static_item
+  has: {kind: mutable_specifier}
+---
+id: rust-one-line-function
+language: rust
+message: Function whose body is one expression. Inline it where it is used (methods in impl and trait blocks are fine).
+rule:
+  kind: function_item
+  has:
+    field: body
+    kind: block
+    regex: '^\{\s*[^\s;{}][^;\n]*;?\s*\}$'
+  not:
+    inside: {kind: declaration_list}
+---
+id: rust-generic-error
+language: rust
+message: Generic error. Use a specific error type the caller can tell apart.
+rule:
+  kind: generic_type
+  regex: '^(Result<[^,]*,\s*String>|Box<dyn\s+(std::error::)?Error(\s*\+[^>]*)?>)$'
