@@ -1,0 +1,23 @@
+id: c-break-in-loop
+valid: ["void f(void) {\n    while (a) {\n        switch (b) {\n        case 1:\n            break;\n        }\n    }\n}", "void f(void) {\n    for (i = 0; i < n && !done; i++) {\n        g(i);\n    }\n}"]
+invalid: ["void f(void) {\n    for (i = 0; i < n; i++) {\n        if (x) {\n            break;\n        }\n    }\n}"]
+---
+id: c-return-in-loop
+valid: ["int f(void) {\n    int r = 0;\n    while (a) {\n        r++;\n    }\n    return r;\n}"]
+invalid: ["int f(void) {\n    for (i = 0; i < n; i++) {\n        return i;\n    }\n    return 0;\n}"]
+---
+id: c-nested-if
+valid: ["void f(void) {\n    if (a && b) {\n        g();\n    }\n}", "void f(void) {\n    if (a) {\n        g();\n    } else if (b) {\n        h();\n    }\n}", "void f(void) {\n    if (a) {\n        x = 1;\n        if (b) {\n            g();\n        }\n    }\n}", "void f(void) {\n    if (a) {\n        if (b) {\n            g();\n        } else {\n            h();\n        }\n    }\n}"]
+invalid: ["void f(void) {\n    if (a) {\n        if (b) {\n            g();\n        }\n    }\n}", "void f(void) {\n    if (a)\n        if (b)\n            g();\n}"]
+---
+id: c-too-many-params
+valid: ["void f(int a, int b, int c, int d) {\n}", "void f(void (*cb)(int, int), int b, int c, int d) {\n}", "int f(int a, int b, int c, int d, int e);"]
+invalid: ["void f(int a, int b, int c, int d, int e) {\n}", "void f(int a, int b, int c, int d, int e, int f) {\n}"]
+---
+id: c-global-state
+valid: ["extern int g_x;", "static volatile sig_atomic_t g_run = 1;", "const int MAX = 3;", "int proto(int a);", "typedef struct { int x; } S;", "const char *names[] = {\"a\"};", "void f(void) {\n    int x = 1;\n}"]
+invalid: ["int cache = 0;", "static int n;", "static char buf[64];"]
+---
+id: c-one-line-function
+valid: ["int f(int a) {\n    int b = a;\n    return b;\n}"]
+invalid: ["int f(int a) {\n    return a * 2;\n}"]

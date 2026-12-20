@@ -1,0 +1,27 @@
+id: kt-break-in-loop
+valid: ["for (x in y) {\n    f(x)\n}", "val t = items.firstOrNull { it.ok }"]
+invalid: ["for (x in y) {\n    if (x.ok) {\n        break\n    }\n}", "while (true) {\n    break\n}"]
+---
+id: kt-return-in-loop
+valid: ["fun f(y: List<Int>): Int {\n    var r = 0\n    for (x in y) {\n        r += x\n    }\n    return r\n}"]
+invalid: ["fun f(y: List<Int>): Int {\n    for (x in y) {\n        return x\n    }\n    return 0\n}"]
+---
+id: kt-nested-if
+valid: ["fun f() {\n    if (a) {\n        x = 1\n        if (b) {\n            g()\n        }\n    }\n}", "fun f() {\n    if (a) {\n        if (b) {\n            g()\n        } else {\n            h()\n        }\n    }\n}", "fun f() {\n    if (a && b) {\n        g()\n    }\n}", "fun f() {\n    if (a) {\n        g()\n    } else if (b) {\n        h()\n    }\n}"]
+invalid: ["fun f() {\n    if (a) {\n        if (b) {\n            g()\n        }\n    }\n}"]
+---
+id: kt-too-many-params
+valid: ["fun f(a: Int, b: Int, c: Int, d: Int) {\n}", "fun f(m: Map<String, List<Int>>, g: (Int, Int) -> Unit, c: Int, d: Int) {\n}"]
+invalid: ["fun f(a: Int, b: Int, c: Int, d: Int, e: Int) {\n}", "fun f(a: Int, b: Int, c: Int, d: Int, e: Int, f: Int) {\n}"]
+---
+id: kt-global-state
+valid: ["const val MAX = 3", "fun f() {\n    var x = 1\n}", "class K {\n    var n = 0\n}"]
+invalid: ["var cache = 1", "object Reg {\n    var n = 0\n}"]
+---
+id: kt-one-line-function
+valid: ["fun f(a: Int): Int {\n    val b = a\n    return b\n}", "class K {\n    override fun toString() = \"k\"\n}"]
+invalid: ["fun f(a: Int) = a * 2", "fun f(a: Int): Int { return a * 2 }"]
+---
+id: kt-generic-error
+valid: ["fun f() { throw NotFoundException() }"]
+invalid: ["fun f() { throw RuntimeException(\"x\") }", "fun f() { throw Exception() }"]

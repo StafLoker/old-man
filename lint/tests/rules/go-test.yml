@@ -1,0 +1,27 @@
+id: go-break-in-loop
+valid: ["func f() { for _, x := range y { switch x { case 1: break } } }", "func f() { for { g() } }"]
+invalid: ["func f() { for { if a { break } } }"]
+---
+id: go-return-in-loop
+valid: ["func f() int { r := 0\n for _, x := range y { r += x }\n return r }"]
+invalid: ["func f() int { for _, x := range y { if x { return x } }\n return 0 }"]
+---
+id: go-nested-if
+valid: ["func f() { if a { x := 1\n if b { g() } } }", "func f() { if a { if b { g() } else { h() } } }", "func f() { if a && b { g() } }", "func f() { if a { g() } else if b { h() } }"]
+invalid: ["func f() { if a { if b { g() } } }"]
+---
+id: go-too-many-params
+valid: ["func f(a, b, c, d int) {}"]
+invalid: ["func f(\n\ta int,\n\tb int,\n\tc int,\n\td int,\n\te int,\n) {}", "func f(a int, b int, c int, d int, e int) {}", "func f(\n\ta int,\n\tb int,\n\tc int,\n\td int,\n\te int,\n\tg int,\n) {}", "func f(a int, b int, c int, d int, e int, f int) {}"]
+---
+id: go-global-state
+valid: ["const Max = 3", "var ErrNotFound = errors.New(\"x\")", "func f() { var x int }", "var _ Handler = (*impl)(nil)"]
+invalid: ["var cache = map[string]int{}"]
+---
+id: go-one-line-function
+valid: ["func f(a int) int { b := a\n return b }", "func NewK(a int) *K { return &K{a: a} }"]
+invalid: ["func f(a int) int { return a * 2 }"]
+---
+id: go-generic-error
+valid: ["package p\nvar ErrX = errors.New(\"x\")\n", "package p\nfunc f() error { return NotFound(\"x\") }\n"]
+invalid: ["package p\nfunc f() error { return errors.New(\"x\") }\n"]

@@ -1,0 +1,27 @@
+id: py-break-in-loop
+valid: ["for x in y:\n    f(x)", "def f():\n    for x in y:\n        pass"]
+invalid: ["for x in y:\n    if x:\n        break", "while True:\n    break"]
+---
+id: py-return-in-loop
+valid: ["def f(y):\n    r = None\n    return r", "for x in y:\n    g = lambda: 1"]
+invalid: ["def f(y):\n    for x in y:\n        return x"]
+---
+id: py-nested-if
+valid: ["if a:\n    x = 1\n    if b:\n        f()", "if a:\n    if b:\n        f()\n    else:\n        g()", "if a and b:\n    f()", "if a:\n    f()\nelif b:\n    g()"]
+invalid: ["if a:\n    if b:\n        f()"]
+---
+id: py-too-many-params
+valid: ["def f(a, b, c, d):\n    pass", "def f(self, a, b, c, d):\n    pass", "def f(a={'x': 1, 'y': 2, 'z': 3, 'w': 4}):\n    pass"]
+invalid: ["def f(\n    a,\n    b,\n    c,\n    d,\n    e,\n):\n    pass", "def f(a, b, c, d, e):\n    pass", "def f(self, a, b, c, d, e):\n    pass", "def f(\n    a,\n    b,\n    c,\n    d,\n    e,\n    g,\n):\n    pass", "def f(a, b, c, d, e, f):\n    pass", "def f(self, a, b, c, d, e, f):\n    pass"]
+---
+id: py-global-state
+valid: ["MAX = 3", "def f():\n    x = 1"]
+invalid: ["cache = {}", "_state = None"]
+---
+id: py-one-line-function
+valid: ["def f(a):\n    b = a\n    return b"]
+invalid: ["def f(a):\n    return a * 2", "def f(a) -> int:\n    return a * 2", "def f(a):\n    return (\n        a,\n        a,\n    )"]
+---
+id: py-generic-error
+valid: ["raise NotFoundError('x')", "raise"]
+invalid: ["raise Exception('x')", "raise BaseException"]

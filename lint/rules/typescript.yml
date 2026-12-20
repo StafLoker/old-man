@@ -1,0 +1,63 @@
+id: typescript-break-in-loop
+language: typescript
+message: break inside a loop. Put the exit condition in the loop header.
+rule:
+  kind: break_statement
+  inside:
+    any: [{kind: for_statement}, {kind: for_in_statement}, {kind: while_statement}, {kind: do_statement}]
+    stopBy: {any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}, {kind: switch_statement}]}
+---
+id: typescript-return-in-loop
+language: typescript
+message: return inside a loop. Put the exit condition in the loop header and return once, after it.
+rule:
+  kind: return_statement
+  inside:
+    any: [{kind: for_statement}, {kind: for_in_statement}, {kind: while_statement}, {kind: do_statement}]
+    stopBy: {any: [{kind: function_declaration}, {kind: function_expression}, {kind: arrow_function}, {kind: method_definition}]}
+---
+id: typescript-nested-if
+language: typescript
+message: if nested inside if. Combine the conditions with && / ||.
+rule:
+  kind: if_statement
+  not: {has: {kind: else_clause}}
+  has:
+    field: consequence
+    kind: statement_block
+    not: {has: {nthChild: 2}}
+    has: {kind: if_statement, nthChild: 1, not: {has: {kind: else_clause}}}
+---
+id: typescript-too-many-params
+language: typescript
+message: 5+ parameters. Group them into an object, or justify the exception.
+rule:
+  kind: formal_parameters
+  regex: '^\((((?:=>|->|[^,(){}\[\]<>]|\([^()]*\)|\{[^{}]*\}|\[[^\[\]]*\]|<[^<>]*(?:<[^<>]*>[^<>]*)*>)*,){4})\s*[^\s)]'
+---
+id: typescript-global-state
+language: typescript
+message: Module-level let/var. Pass it in or own it in a class (const is fine).
+rule:
+  any:
+    - {kind: variable_declaration, inside: {kind: program}}
+    - {kind: lexical_declaration, regex: '^let\b', inside: {kind: program}}
+    - {kind: variable_declaration, inside: {kind: export_statement, inside: {kind: program}}}
+    - {kind: lexical_declaration, regex: '^let\b', inside: {kind: export_statement, inside: {kind: program}}}
+---
+id: typescript-one-line-function
+language: typescript
+message: Function whose body is one return. Inline the expression where it is used.
+rule:
+  kind: function_declaration
+  has:
+    field: body
+    kind: statement_block
+    regex: '^\{\s*return\s[\s\S]*\}$'
+---
+id: typescript-generic-error
+language: typescript
+message: Generic error. Use a specific error type the caller can tell apart.
+rule:
+  kind: throw_statement
+  regex: '^throw\s+(new\s+)?Error\s*\('

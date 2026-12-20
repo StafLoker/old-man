@@ -1,0 +1,27 @@
+id: rust-break-in-loop
+valid: ["fn f(y: Vec<i32>) {\n    for x in y {\n        g(x);\n    }\n}"]
+invalid: ["fn f(y: Vec<i32>) {\n    for x in y {\n        if x > 1 {\n            break;\n        }\n    }\n}", "fn f() {\n    loop {\n        break;\n    }\n}"]
+---
+id: rust-return-in-loop
+valid: ["fn f(y: Vec<i32>) -> i32 {\n    let mut r = 0;\n    for x in y {\n        r += x;\n    }\n    r\n}"]
+invalid: ["fn f(y: Vec<i32>) -> i32 {\n    for x in y {\n        return x;\n    }\n    0\n}"]
+---
+id: rust-nested-if
+valid: ["fn f() {\n    if a && b {\n        g();\n    }\n}", "fn f() {\n    if a {\n        x = 1;\n        if b {\n            g();\n        }\n    }\n}", "fn f() {\n    if a {\n        if b {\n            g();\n        } else {\n            h();\n        }\n    }\n}"]
+invalid: ["fn f() {\n    if a {\n        if b {\n            g();\n        }\n    }\n}"]
+---
+id: rust-too-many-params
+valid: ["fn f(a: i32, b: i32, c: i32, d: i32) {}", "fn f(&self, a: i32, b: i32, c: i32, d: i32) {}", "fn f(m: HashMap<String, Vec<i32>>, a: i32) {}"]
+invalid: ["fn f(\n    a: i32,\n    b: i32,\n    c: i32,\n    d: i32,\n    e: i32,\n) {}", "fn f(a: i32, b: i32, c: i32, d: i32, e: i32) {}", "fn f(&mut self, a: i32, b: i32, c: i32, d: i32, e: i32) {}", "fn f(\n    a: i32,\n    b: i32,\n    c: i32,\n    d: i32,\n    e: i32,\n    g: i32,\n) {}", "fn f(a: i32, b: i32, c: i32, d: i32, e: i32, f: i32) {}", "fn f(&mut self, a: i32, b: i32, c: i32, d: i32, e: i32, f: i32) {}"]
+---
+id: rust-global-state
+valid: ["const MAX: i32 = 3;", "static NAME: &str = \"x\";"]
+invalid: ["static mut COUNT: i32 = 0;"]
+---
+id: rust-one-line-function
+valid: ["fn f(a: i32) -> i32 {\n    let b = a;\n    b * 2\n}", "impl K {\n    fn get(&self) -> i32 {\n        self.n\n    }\n}"]
+invalid: ["fn f(a: i32) -> i32 {\n    a * 2\n}", "fn f(a: i32) -> i32 { a * 2 }"]
+---
+id: rust-generic-error
+valid: ["fn f() -> Result<i32, MyError> { Ok(1) }"]
+invalid: ["fn f() -> Result<i32, String> { Ok(1) }", "fn f() -> Result<(), Box<dyn Error>> { Ok(()) }"]

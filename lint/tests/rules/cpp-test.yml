@@ -1,0 +1,35 @@
+id: cpp-break-in-loop
+valid: ["void f(void) {\n    while (a) {\n        switch (b) {\n        case 1:\n            break;\n        }\n    }\n}", "void f(void) {\n    for (i = 0; i < n && !done; i++) {\n        g(i);\n    }\n}"]
+invalid: ["void f(void) {\n    for (i = 0; i < n; i++) {\n        if (x) {\n            break;\n        }\n    }\n}"]
+---
+id: cpp-return-in-loop
+valid: ["int f(void) {\n    int r = 0;\n    while (a) {\n        r++;\n    }\n    return r;\n}"]
+invalid: ["int f(void) {\n    for (i = 0; i < n; i++) {\n        return i;\n    }\n    return 0;\n}"]
+---
+id: cpp-nested-if
+valid: ["void f(void) {\n    if (a && b) {\n        g();\n    }\n}", "void f(void) {\n    if (a) {\n        g();\n    } else if (b) {\n        h();\n    }\n}", "void f(void) {\n    if (a) {\n        x = 1;\n        if (b) {\n            g();\n        }\n    }\n}", "void f(void) {\n    if (a) {\n        if (b) {\n            g();\n        } else {\n            h();\n        }\n    }\n}"]
+invalid: ["void f(void) {\n    if (a) {\n        if (b) {\n            g();\n        }\n    }\n}", "void f(void) {\n    if (a)\n        if (b)\n            g();\n}"]
+---
+id: cpp-too-many-params
+valid: ["void f(int a, int b, int c, int d) {\n}", "void f(void (*cb)(int, int), int b, int c, int d) {\n}", "int f(int a, int b, int c, int d, int e);", "void f(std::map<int,int> a, std::map<int,int> b, std::map<int,int> c) {\n}"]
+invalid: ["void f(int a, int b, int c, int d, int e) {\n}", "void f(int a, int b, int c, int d, int e, int f) {\n}", "void f(std::map<int,int> a, int b, int c, int d, int e) {\n}"]
+---
+id: cpp-global-state
+valid: ["extern int g_x;", "static volatile sig_atomic_t g_run = 1;", "const int MAX = 3;", "int proto(int a);", "typedef struct { int x; } S;", "const char *names[] = {\"a\"};", "void f(void) {\n    int x = 1;\n}", "constexpr int kMax = 3;"]
+invalid: ["int cache = 0;", "static int n;", "static char buf[64];"]
+---
+id: cpp-one-line-function
+valid: ["int f(int a) {\n    int b = a;\n    return b;\n}"]
+invalid: ["int f(int a) {\n    return a * 2;\n}"]
+---
+id: cpp-break-in-loop
+valid: ["void f() {\n    for (auto& x : y) {\n        g(x);\n    }\n}"]
+invalid: ["void f() {\n    for (auto& x : y) {\n        if (x) {\n            break;\n        }\n    }\n}"]
+---
+id: cpp-one-line-function
+valid: ["class K {\n    int n_;\npublic:\n    int n() const {\n        return n_;\n    }\n};"]
+invalid: ["int f(int a) {\n    return a * 2;\n}"]
+---
+id: cpp-generic-error
+valid: ["void f() { throw ConfigError(\"x\"); }", "void f() { throw std::invalid_argument(\"x\"); }"]
+invalid: ["void f() { throw std::runtime_error(\"x\"); }", "void f() { throw std::exception(); }"]

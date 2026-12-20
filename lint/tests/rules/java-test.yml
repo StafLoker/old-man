@@ -1,0 +1,27 @@
+id: java-break-in-loop
+valid: ["class K {\n    void f(int[] y) {\n        for (int x : y) {\n            g(x);\n        }\n    }\n}", "class K {\n    void f(int a) {\n        while (a > 0) {\n            switch (a) {\n                case 1:\n                    break;\n            }\n        }\n    }\n}"]
+invalid: ["class K {\n    void f(int[] y) {\n        for (int x : y) {\n            if (x > 1) {\n                break;\n            }\n        }\n    }\n}"]
+---
+id: java-return-in-loop
+valid: ["class K {\n    int f(int[] y) {\n        int r = 0;\n        for (int x : y) {\n            r += x;\n        }\n        return r;\n    }\n}"]
+invalid: ["class K {\n    int f(int[] y) {\n        for (int x : y) {\n            return x;\n        }\n        return 0;\n    }\n}"]
+---
+id: java-nested-if
+valid: ["class K {\n    void f() {\n        if (a && b) {\n            g();\n        }\n    }\n}", "class K {\n    void f() {\n        if (a) {\n            if (b) {\n                g();\n            } else {\n                h();\n            }\n        }\n    }\n}"]
+invalid: ["class K {\n    void f() {\n        if (a) {\n            if (b) {\n                g();\n            }\n        }\n    }\n}"]
+---
+id: java-too-many-params
+valid: ["class K {\n    void f(int a, int b, int c, int d) {\n    }\n}", "class K {\n    void f(Map<String, List<Integer>> m, int a) {\n    }\n}"]
+invalid: ["class K {\n    void f(int a, int b, int c, int d, int e) {\n    }\n}", "class K {\n    void f(int a, int b, int c, int d, int e, int f) {\n    }\n}"]
+---
+id: java-global-state
+valid: ["class K {\n    static final int MAX = 3;\n    int n;\n}"]
+invalid: ["class K {\n    static int count = 0;\n}"]
+---
+id: java-one-line-function
+valid: ["class K {\n    int get() {\n        return n;\n    }\n}", "class K {\n    static int f(int a) {\n        int b = a;\n        return b;\n    }\n}"]
+invalid: ["class K {\n    static int f(int a) {\n        return a * 2;\n    }\n}"]
+---
+id: java-generic-error
+valid: ["class K { void f() { throw new NotFoundException(); } }"]
+invalid: ["class K { void f() { throw new RuntimeException(\"x\"); } }", "class K { void f() { throw new Exception(); } }"]

@@ -1,0 +1,27 @@
+id: typescript-break-in-loop
+valid: ["for (const x of y) { switch (x) { case 1: break } }", "while (a) { f() }"]
+invalid: ["while (a) { if (b) { break } }"]
+---
+id: typescript-return-in-loop
+valid: ["function f(y) { let r; for (const x of y) { r = x } return r }"]
+invalid: ["function f(y) { for (const x of y) { return x } }"]
+---
+id: typescript-nested-if
+valid: ["if (a) { x = 1; if (b) { f() } }", "if (a) { if (b) { f() } else { g() } }", "if (a && b) { f() }"]
+invalid: ["if (a) { if (b) { f() } }"]
+---
+id: typescript-too-many-params
+valid: ["function f(a, b, c, d) {}", "function f({ a, b, c, d, e }) {}", "function f(a: Map<string, number>, b: Map<string, number>, c: Map<string, number>) {}", "function f(cb: (x: number) => void, a: number, b: number) {}"]
+invalid: ["function f(a, b, c, d, e) {}", "function f(a, b, c, d, e, f) {}", "function f(a: Map<string, number>, b: number, c: number, d: number, e: number) {}"]
+---
+id: typescript-global-state
+valid: ["const MAX = 3", "function f() { let x = 1 }", "export const MAX = 3"]
+invalid: ["let cache = {}", "var n = 0", "export let counter = 0", "export var total = 0"]
+---
+id: typescript-one-line-function
+valid: ["function f(a) { const b = a; return b }"]
+invalid: ["function f(a) { return a * 2 }", "function f(a) {\n  return {\n    a,\n  }\n}", "function f(a: number): number { return a * 2 }"]
+---
+id: typescript-generic-error
+valid: ["throw new NotFoundError('x');"]
+invalid: ["throw new Error('x');", "throw Error('x');"]

@@ -1,0 +1,27 @@
+id: js-break-in-loop
+valid: ["for (const x of y) { switch (x) { case 1: break } }", "while (a) { f() }"]
+invalid: ["while (a) { if (b) { break } }"]
+---
+id: js-return-in-loop
+valid: ["function f(y) { let r; for (const x of y) { r = x } return r }"]
+invalid: ["function f(y) { for (const x of y) { return x } }"]
+---
+id: js-nested-if
+valid: ["if (a) { x = 1; if (b) { f() } }", "if (a) { if (b) { f() } else { g() } }", "if (a && b) { f() }"]
+invalid: ["if (a) { if (b) { f() } }"]
+---
+id: js-too-many-params
+valid: ["function f(a, b, c, d) {}", "function f({ a, b, c, d, e }) {}"]
+invalid: ["function f(a, b, c, d, e) {}", "function f(a, b, c, d, e, f) {}"]
+---
+id: js-global-state
+valid: ["const MAX = 3", "function f() { let x = 1 }", "export const MAX = 3"]
+invalid: ["let cache = {}", "var n = 0", "export let counter = 0", "export var total = 0"]
+---
+id: js-one-line-function
+valid: ["function f(a) { const b = a; return b }"]
+invalid: ["function f(a) { return a * 2 }", "function f(a) {\n  return {\n    a,\n  }\n}"]
+---
+id: js-generic-error
+valid: ["throw new NotFoundError('x');"]
+invalid: ["throw new Error('x');", "throw Error('x');"]

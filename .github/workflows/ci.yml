@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint-tool:
+    name: old-man-lint
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: lint
+
+      - name: Install ast-grep
+        run: npm install --global @ast-grep/cli@0.51.4
+
+      - name: Formatting
+        run: cargo fmt --check --manifest-path lint/Cargo.toml
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets --manifest-path lint/Cargo.toml -- -D warnings
+
+      - name: Tests
+        run: cargo test --locked --manifest-path lint/Cargo.toml
+
+      - name: Rule tests
+        working-directory: lint
+        run: ast-grep test --config tests/config/sgconfig.yml --skip-snapshot-tests
+
+      - name: The tool lints its own source
+        run: cargo run --locked --manifest-path lint/Cargo.toml -- lint/src

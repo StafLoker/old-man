@@ -1,0 +1,27 @@
+# Copy this file to the root of your project as .oml.yml (or run `oml init`).
+# Every key is optional; the values here are the defaults, so the file changes nothing until you edit it.
+# The file is described in oml.schema.json, for editors and agents.
+
+# Paths the linter skips (.gitignore syntax, relative to this file). For example: [tests/, vendor/]
+ignore: []
+
+# Checks to turn off, by the id the linter prints in each finding. A bare id turns the check off
+# in every language (return-in-loop); with a language prefix, in that one (go-return-in-loop).
+# `oml explain` lists them all. For example: [declare-at-top]
+disable: []
+
+# Another `disable` for some paths only. For example:
+#   overrides:
+#     - paths: [tests/]
+#       disable: [one-line-function]
+overrides: []
+
+# Findings already accepted: only new ones are shown. Record them with
+# `oml --write-baseline .oml-baseline.json .`, then set the path here (relative to this file).
+baseline: # none
+
+max-complexity: 10 # cyclomatic complexity limit per function
+dup-threshold: 0.95 # structural similarity that counts as duplicate
+min-dup-lines: 8 # shortest function compared for duplication
+max-params: 5 # too-many-params: parameters a function may have before it is flagged (5 or more)
+max-locals: 3 # declare-at-top: locals a function may have before one must be declared up front

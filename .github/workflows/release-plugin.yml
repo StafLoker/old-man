@@ -1,0 +1,65 @@
+name: Release plugin
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  github-release:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Get version from tag
+        id: version
+        run: |
+          echo "version=${GITHUB_REF#refs/tags/v}" >> "$GITHUB_OUTPUT"
+          echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: The tag matches plugin.json
+        run: |
+          manifest=$(sed -n 's/.*"version": *"\(.*\)".*/\1/p' .claude-plugin/plugin.json | head -1)
+          [ "$manifest" = "${{ steps.version.outputs.version }}" ] || { echo "tag ${{ steps.version.outputs.version }} but plugin.json says $manifest"; exit 1; }
+
+      - name: Extract changelog for version
+        id: changelog
+        run: |
+          VERSION=${{ steps.version.outputs.version }}
+          NOTES=""
+          if [ -f CHANGELOG.md ]; then
+            NOTES=$(awk "/^## \[$VERSION\]/{found=1; next} found && /^## \[/{exit} found{print}" CHANGELOG.md)
+          fi
+          {
+            echo "notes<<CHANGELOG_EOF"
+            echo "$NOTES"
+            echo "CHANGELOG_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: "${{ steps.version.outputs.tag }}"
+          make_latest: true
+          body: |
+            # Old Man ${{ steps.version.outputs.tag }}
+
+            ## Changelog
+
+            ${{ steps.changelog.outputs.notes }}
+
+            ## Install the plugin
+
+            ```
+            /plugin marketplace add StafLoker/claude-plugins
+            /plugin install old-man@stafloker
+            ```

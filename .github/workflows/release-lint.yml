@@ -1,0 +1,145 @@
+name: Release old-man-lint
+
+on:
+  push:
+    tags:
+      - "lint-v*.*.*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  version:
+    name: The tag matches Cargo.toml
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compare
+        run: |
+          tag="${GITHUB_REF_NAME#lint-v}"
+          crate=$(sed -n 's/^version = "\(.*\)"/\1/p' lint/Cargo.toml | head -1)
+          [ "$tag" = "$crate" ] || { echo "tag $tag but lint/Cargo.toml says $crate"; exit 1; }
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: [ci, version]
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      attestations: write
+      id-token: write
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            sha: shasum -a 256
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            sha: shasum -a 256
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            sha: sha256sum
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            exe: .exe
+            sha: sha256sum
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        shell: bash
+        run: |
+          rustup toolchain install stable --profile minimal --target ${{ matrix.target }}
+          rustup default stable
+
+      - name: Build
+        run: cargo build --locked --release --manifest-path lint/Cargo.toml --target ${{ matrix.target }}
+
+      - name: Package
+        shell: bash
+        run: |
+          name="oml-${GITHUB_REF_NAME#lint-}-${{ matrix.target }}"
+          mkdir "$name"
+          cp "lint/target/${{ matrix.target }}/release/oml${{ matrix.exe }}" LICENSE "$name/"
+          tar -czf "$name.tar.gz" "$name"
+          ${{ matrix.sha }} "$name.tar.gz" > "$name.tar.gz.sha256"
+
+      - name: Upload dist artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ matrix.target }}
+          path: oml-*.tar.gz*
+
+      - name: Attest build provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: oml-*.tar.gz
+
+  github-release:
+    needs: build
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get version from tag
+        id: version
+        run: |
+          echo "version=${GITHUB_REF#refs/tags/lint-v}" >> "$GITHUB_OUTPUT"
+          echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+
+      - name: Extract changelog for version
+        id: changelog
+        run: |
+          VERSION=${{ steps.version.outputs.version }}
+          NOTES=""
+          if [ -f lint/CHANGELOG.md ]; then
+            NOTES=$(awk "/^## \[$VERSION\]/{found=1; next} found && /^## \[/{exit} found{print}" lint/CHANGELOG.md)
+          fi
+          {
+            echo "notes<<CHANGELOG_EOF"
+            echo "$NOTES"
+            echo "CHANGELOG_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Download dist artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: dist-*
+          merge-multiple: true
+          path: dist/
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: "old-man-lint v${{ steps.version.outputs.version }}"
+          make_latest: false
+          body: |
+            # old-man-lint v${{ steps.version.outputs.version }}
+
+            ## Changelog
+
+            ${{ steps.changelog.outputs.notes }}
+
+            ## Install
+
+            ```bash
+            curl -fsSL https://raw.githubusercontent.com/StafLoker/old-man/main/lint/install.sh | bash
+            ```
+
+          files: dist/*

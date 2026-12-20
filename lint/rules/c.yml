@@ -1,0 +1,73 @@
+id: c-break-in-loop
+language: c
+message: break inside a loop. Put the exit condition in the for/while header.
+rule:
+  kind: break_statement
+  inside:
+    any: [{kind: for_statement}, {kind: while_statement}, {kind: do_statement}]
+    stopBy: {any: [{kind: switch_statement}, {kind: function_definition}]}
+---
+id: c-return-in-loop
+language: c
+message: return inside a loop. Put the exit condition in the loop header and return once, after it.
+rule:
+  kind: return_statement
+  inside:
+    any: [{kind: for_statement}, {kind: while_statement}, {kind: do_statement}]
+    stopBy: {kind: function_definition}
+---
+id: c-nested-if
+language: c
+message: if whose only content is another if (no else). Combine the conditions with && / ||.
+rule:
+  kind: if_statement
+  not: {has: {kind: else_clause}}
+  has:
+    field: consequence
+    any:
+      - kind: if_statement
+        not: {has: {kind: else_clause}}
+      - kind: compound_statement
+        not: {has: {nthChild: 2}}
+        has:
+          nthChild: 1
+          kind: if_statement
+          not: {has: {kind: else_clause}}
+---
+id: c-too-many-params
+language: c
+message: 5+ parameters. Group them into a struct, or justify the exception.
+rule:
+  kind: parameter_list
+  regex: '^\(((?:[^,(){}\[\]]|\([^()]*\)|\{[^{}]*\}|\[[^\[\]]*\])*,){4}\s*[^\s)]'
+  inside:
+    kind: function_declarator
+    inside: {kind: function_definition}
+---
+id: c-global-state
+language: c
+message: File-scope variable. Pass it in or own it in a struct (const data is fine).
+rule:
+  kind: declaration
+  inside: {kind: translation_unit}
+  has:
+    field: declarator
+    any: [{kind: identifier}, {kind: init_declarator}, {kind: array_declarator}, {kind: pointer_declarator}]
+  not:
+    any:
+      - has: {kind: type_qualifier, regex: '^const$'}
+      - has: {kind: function_declarator, stopBy: end}
+      - has: {kind: storage_class_specifier, regex: '^extern$'}
+      - has: {kind: type_qualifier, regex: '^volatile$'}
+---
+id: c-one-line-function
+language: c
+message: Function whose body is one return. Inline the expression where it is used.
+rule:
+  kind: function_definition
+  has:
+    field: body
+    kind: compound_statement
+    regex: '^\{\s*return [^;]*;\s*\}$'
+  not:
+    inside: {kind: field_declaration_list}

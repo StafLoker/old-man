@@ -1,0 +1,36 @@
+[package]
+name = "oml"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Style linter for the old-man rules: style rules, cyclomatic complexity and structural duplication"
+license = "Apache-2.0"
+repository = "https://github.com/StafLoker/old-man"
+readme = "README.md"
+keywords = ["linter", "style", "code-quality", "ast-grep"]
+categories = ["development-tools"]
+
+[dependencies]
+ast-grep-core = "0.51.4"
+ast-grep-config = "0.51.4"
+ast-grep-language = { version = "0.51.4", default-features = false, features = [
+    "tree-sitter-c",
+    "tree-sitter-cpp",
+    "tree-sitter-go",
+    "tree-sitter-java",
+    "tree-sitter-javascript",
+    "tree-sitter-kotlin",
+    "tree-sitter-python",
+    "tree-sitter-rust",
+    "tree-sitter-typescript",
+] }
+clap = { version = "4", features = ["derive"] }
+ignore = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde-saphyr = "3.1"
+serde_json = "1"
+rayon = "1"
+
+[profile.release]
+strip = true
+lto = true

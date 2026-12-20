@@ -1,0 +1,68 @@
+id: java-break-in-loop
+language: java
+message: break inside a loop. Put the exit condition in the loop header.
+rule:
+  kind: break_statement
+  inside:
+    any: [{kind: for_statement}, {kind: enhanced_for_statement}, {kind: while_statement}, {kind: do_statement}]
+    stopBy: {any: [{kind: method_declaration}, {kind: constructor_declaration}, {kind: lambda_expression}, {kind: switch_expression}]}
+---
+id: java-return-in-loop
+language: java
+message: return inside a loop. Put the exit condition in the loop header and return once, after it.
+rule:
+  kind: return_statement
+  inside:
+    any: [{kind: for_statement}, {kind: enhanced_for_statement}, {kind: while_statement}, {kind: do_statement}]
+    stopBy: {any: [{kind: method_declaration}, {kind: constructor_declaration}, {kind: lambda_expression}]}
+---
+id: java-nested-if
+language: java
+message: if whose only content is another if (no else). Combine the conditions with &&.
+rule:
+  kind: if_statement
+  not: {has: {field: alternative, regex: '.'}}
+  has:
+    field: consequence
+    kind: block
+    not: {has: {nthChild: 2}}
+    has:
+      nthChild: 1
+      kind: if_statement
+      not: {has: {field: alternative, regex: '.'}}
+---
+id: java-too-many-params
+language: java
+message: 5+ parameters. Group them into a class or record, or justify the exception.
+rule:
+  kind: formal_parameters
+  regex: '^\((((?:->|[^,(){}\[\]<>]|\([^()]*\)|\{[^{}]*\}|\[[^\[\]]*\]|<[^<>]*(?:<[^<>]*>[^<>]*)*>)*,){4})\s*[^\s)]'
+---
+id: java-global-state
+language: java
+message: Mutable static field. Pass the state in or own it in an instance (static final constants are fine).
+rule:
+  kind: field_declaration
+  inside: {kind: class_body}
+  has: {kind: modifiers, regex: '\bstatic\b'}
+  not:
+    has: {kind: modifiers, regex: '\bfinal\b'}
+---
+id: java-one-line-function
+language: java
+message: Static helper whose body is one return. Inline the expression where it is used.
+rule:
+  kind: method_declaration
+  all:
+    - has: {kind: modifiers, regex: '\bstatic\b'}
+    - has:
+        field: body
+        kind: block
+        regex: '^\{\s*return [^;]*;\s*\}$'
+---
+id: java-generic-error
+language: java
+message: Generic error. Use a specific error type the caller can tell apart.
+rule:
+  kind: throw_statement
+  regex: '^throw\s+new\s+(Exception|RuntimeException|Throwable)\s*\('
