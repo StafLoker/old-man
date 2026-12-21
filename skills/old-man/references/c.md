@@ -2,35 +2,19 @@
 
 ## Naming
 
-- A module's public symbols carry their own prefix as a stand-in for a
-  namespace (`cfgparser_load_kv`, `http_client_send`) — it avoids link
-  collisions, since C has no namespaces. It pays off inside an
-  application too: the prefix says which module each symbol comes from.
-- One casing per syntactic category, no exceptions: types are
-  structs/enums typedef'd in `PascalCase` (`HttpRequest`);
-  functions/variables in `snake_case`; macros and constants in
-  `SCREAMING_SNAKE`, prefixed as well (`HTTP_SERVER_MAX_PORT`).
+- A module's public symbols carry its prefix as a stand-in for a namespace (`cfgparser_load_kv`, `http_client_send`): it avoids link collisions and shows where each symbol comes from, also inside an application.
+- One casing per category: types are typedef'd structs/enums in `PascalCase` (`HttpRequest`); functions and variables `snake_case`; macros and constants `SCREAMING_SNAKE`, prefixed too (`HTTP_SERVER_MAX_PORT`).
 
 ## Function shape
 
-- Default calling convention for anything that can fail: output through
-  pointer parameter(s) plus an `int` return code
-  (`int cron_parse(const char *expr, CronExpr *out)`). Save
-  pointer-returning functions for "produces a heap object or fails,
-  returns NULL on failure".
-- Declare locals at the top of the function (C89 style) so stack usage
-  and lifetimes are visible before you read the logic.
-- Internal helpers go `static` — it is C's way of saying "private", and
-  it keeps the module's visible surface small.
+- A function that can fail returns an `int` code and gives its output through pointer parameters (`int cron_parse(const char *expr, CronExpr *out)`). Pointer-returning functions are for "produces a heap object or returns NULL".
+- Internal helpers are `static`: C's "private", keeps the visible surface small.
 
 ```c
-/* bad — returning a pointer conflates "empty" with "failed", no error detail */
-CronExpr *cron_parse(const char *expr) {
-    if (!expr || !*expr) return NULL;
-    /* ... */
-}
+/* bad: NULL mixes "empty" with "failed", no detail */
+CronExpr *cron_parse(const char *expr);
 
-/* good — explicit error code, output through a pointer parameter */
+/* good: explicit code, output by pointer */
 int cron_parse(const char *expr, CronExpr *out) {
     if (!expr || !*expr) return CRON_ERR_EMPTY;
     /* ... */
@@ -40,27 +24,15 @@ int cron_parse(const char *expr, CronExpr *out) {
 
 ## Memory management
 
-- By default, zero heap allocations for anything bounded: fixed-size
-  `char[N]` fields for keys/names/headers with a known maximum, instead
-  of `char*` + `malloc`.
-- Where growth is unavoidable (response bodies, header arrays), use a
-  dynamic array that doubles its capacity (`count`/`capacity` pair) —
-  never realloc for every item appended.
-- Every function that returns a heap-allocated value has its paired,
-  named free function, and that function accepts `NULL` happily
-  (`http_client_free_response(NULL)` is a no-op) — ownership is always
-  unambiguous: if `_start`/`_send`/`_get` allocates, there is a matching
-  `_free`/`_stop`.
+- Zero heap allocations for anything bounded: fixed `char[N]` fields for keys, names and headers with a known maximum, not `char*` plus `malloc`.
+- Where growth is unavoidable (response bodies, header arrays), a dynamic array that doubles its capacity (`count`/`capacity` pair), never a realloc per item.
+- Every function returning a heap value has a paired, named free function that accepts `NULL` (`http_client_free_response(NULL)` is a no-op). If `_start`/`_send`/`_get` allocates, a matching `_free`/`_stop` exists, so ownership is never unclear.
 
 ```c
-/* bad — heap alloc + realloc per header added, no paired free */
-char **add_header(char **headers, int n, const char *h) {
-    headers = realloc(headers, sizeof(char *) * (n + 1));
-    headers[n] = strdup(h);
-    return headers;
-}
+/* bad: realloc per header, no paired free */
+headers = realloc(headers, sizeof(char *) * (n + 1));
 
-/* good — capacity-doubling growth, paired free */
+/* good: doubling growth, paired free */
 typedef struct { char **items; int count; int capacity; } HeaderList;
 
 void header_list_add(HeaderList *list, const char *h) {
@@ -78,95 +50,32 @@ void header_list_free(HeaderList *list) {
 }
 ```
 
-## Control flow
-
-- In C the `for` carries its condition in the header, so it serves both
-  full traversal and conditional iteration — the exit condition goes
-  there, never a `break` in the body.
-
-```c
-/* bad — the exit condition is hidden in the body */
-for (size_t i = 0; i < list->count; i++) {
-    if (list->items[i].state == STATE_DONE) break;
-    process(&list->items[i]);
-}
-
-/* good — the condition that stops the loop is in the header */
-for (size_t i = 0; i < list->count && list->items[i].state != STATE_DONE; i++) {
-    process(&list->items[i]);
-}
-```
-
 ## Errors
 
-- A single flat namespace of int error codes per module, defined with
-  `#define` (`PROJECT_ERR_FOO`), success always `0` — that keeps them
-  usable in preprocessor checks and stable across a versioned
-  header/ABI.
-- The sign is your preference: negative or positive, as long as it is
-  consistent across the module. The only thing that decides it for you
-  is the nature of the function: if it returns a useful positive value
-  (a count, a number of bytes read, an index), errors must be negative,
-  because otherwise they collide with legitimate values and the caller
-  cannot tell them apart.
-- Propagate through the return value, checked immediately at the call
-  site — no global, hidden side channel for errors (except when you are
-  genuinely wrapping a syscall that uses `errno`).
+- One flat set of int error codes per module, `#define PROJECT_ERR_FOO`, success always `0`: usable in preprocessor checks and stable across a versioned header/ABI.
+- The sign is your choice, consistent per module, unless the function returns a useful positive value (a count, bytes read, an index): then errors are negative, or they collide with real values.
+- Propagate through the return value, checked at the call site. `errno` only when wrapping a syscall that uses it.
 
 ## Header vs source
 
-- Headers contain: version macros, error codes, size/limit constants,
-  public typedefs, small inline validation macros, and the prototypes of
-  public functions.
-- Everything else (parsing internals, helpers, callbacks) lives in the
-  `.c` file, declared `static`. If something does not need to be visible
-  outside its `.c`, it goes `static` — it is C's way of saying
-  "private".
-- A struct needed by several translation units of the same module but
-  not meant for outside consumers still goes in the header — one header
-  per module instead of splitting out a private header.
+- Headers hold: version macros, error codes, size and limit constants, public typedefs, small inline validation macros, prototypes of public functions.
+- The rest (parsing internals, helpers, callbacks) lives in the `.c` as `static`.
+- A struct that several translation units of the module need, but outsiders do not, still goes in the module's one header, not a private one.
 
-## Comments — the one deliberate exception
+## Comments
 
-Everywhere else in this skill, comment only what the code cannot say.
-The exception is the **header that exposes a public API to consumers who
-will never see your `.c`** — a distributed library, or a module with a
-stable contract inside a large application. There the header *is* the
-contract, and every public function/type/macro group carries a proper
-Doxygen block (`@brief`/`@param`/`@return`).
-
-This does not apply to just any header: an internal module's header,
-evolving alongside the rest of the project with its `.c` one file away,
-follows the general rule — if the name and the types already say what it
-does, it carries no comment.
-
-Inside the `.c` files, keep it minimal: section banner comments and
-notes about genuinely non-obvious trims or offsets. A guard condition or
-a well-named helper carries no comment at all.
+A public header's Doxygen covers types and macro groups too, not only functions. Section banners in `.c` files are fine.
 
 ## Efficiency
 
-- Prefer a fixed-size bitset over a set/hashmap when the domain is small
-  and known (day-of-week or hour fields, for example) — O(1) test, zero
-  allocations, cache friendly.
-- Grow buffers geometrically (with a named growth-factor constant, `x2`
-  for example), never linearly, to bound the number of reallocs/copies
-  on large data.
-- Prefer fixed-size stack buffers over heap allocation for anything
-  under a few KB with a known bound imposed by the protocol (line
-  lengths, header names).
+- A fixed-size bitset over a set/hashmap when the domain is small and known (day-of-week or hour fields): O(1) test, no allocation, cache friendly.
+- A buffer's growth factor is a named constant, not a bare `2`.
 
 ## Testing
 
-- Include a `tests/` directory using a lightweight C test framework
-  (vendored Unity, for example), one `test_<module>.c` per module,
-  fixtures in `tests/fixtures/`, built as a separate test binary.
-- When a component depends on another that already exists and works,
-  treat it as a real black-box integration partner instead of mocking
-  it.
+A `tests/` directory with a lightweight framework (vendored Unity, for example): one `test_<module>.c` per module, fixtures in `tests/fixtures/`, built as a separate binary.
 
 ## Project organization
 
-- Mirror `include/<domain>/*.h` with `src/<domain>/*.c`.
-- Put optional third-party integrations behind compile-time `-D` flags
-  so the core stays dependency-free by default.
+- `include/<domain>/*.h` mirrored by `src/<domain>/*.c`.
+- Optional third-party integrations behind compile-time `-D` flags, so the core has no dependencies by default.
