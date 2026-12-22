@@ -117,6 +117,10 @@ Design a class around how it is used from outside, like an integrated circuit us
 - **The interior can be rewritten** without touching the callers.
 - **It cannot be used wrong.** Public methods always leave the object valid: no half-initialized state, no required call order. If "first this, then that" is needed, that sequence lives inside.
 
+### Order inside a file
+
+Constants first, then the public type with its public members, then its private members in the order they are used. A reader going top to bottom meets the surface first and the details after. `oml` checks the part a tool can see (a constant after a function, a public function after a private one); the order of the private members by use is yours.
+
 ### Don't fragment into many small files
 
 If the content fits in one or a few cohesive files, do not make a file per function, handler or component by habit. Split for size or responsibility.
