@@ -2,7 +2,7 @@
 
 ## Naming
 
-Follow `gofmt` and the standard Go conventions.
+Follow the standard Go conventions and the project's formatter.
 
 - Export only the package's contract; the rest is lowercase.
 - Do not repeat the package in the symbol: `http.Server`, not `http.HTTPServer`.
