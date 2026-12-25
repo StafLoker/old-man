@@ -1,16 +1,14 @@
+//! What the linter knows about languages. `languages/` has one file per language with its grammar
+//! knowledge; the rest are the contracts they fill: `spec` the types, `order` the trait, `registry`
+//! the list, `ast` the generic tree helpers.
+
 mod ast;
-mod table;
+mod languages;
+mod order;
+mod registry;
+mod spec;
 
 pub use ast::{N, Tree, function_name, functions_of, members, walk};
-pub use table::{
-    LANGUAGES, LangSpec, Language, ShapeSpec, base_check, find, for_path, strip_prefix,
-};
-
-use std::path::PathBuf;
-
-/// A source file read from disk, with the language its extension names.
-pub struct ParsedFile {
-    pub path: PathBuf,
-    pub language: &'static Language,
-    pub source: String,
-}
+pub use order::Order;
+pub use registry::{LANGUAGES, base_check, find, for_path, strip_prefix};
+pub use spec::{LangSpec, Language, ParsedFile, ShapeSpec};

@@ -1,20 +1,15 @@
+//! `single-use-variable` and `declare-at-top`: how the locals of a function are declared and read.
+
 use crate::finding::Finding;
 use crate::lang::{N, ParsedFile, ShapeSpec, function_name, members, walk};
 
-/// Kinds of the node that is a plain name, in the grammars that have a shape.
-const NAMES: [&str; 4] = [
-    "identifier",
-    "simple_identifier",
-    "shorthand_property_identifier",
-    "shorthand_property_identifier_pattern",
-];
+pub const SINGLE_USE_VARIABLE: &str = "single-use-variable";
+pub const DECLARE_AT_TOP: &str = "declare-at-top";
 
-/// The ids of the checks this file reports, for `disable` in the config.
-pub const CHECKS: [&str; 2] = ["single-use-variable", "declare-at-top"];
+pub const CHECKS: [&str; 2] = [SINGLE_USE_VARIABLE, DECLARE_AT_TOP];
 
 pub const DEFAULT_MAX_LOCALS: usize = 3;
 
-/// The shape checks of the functions of a file: `single-use-variable`, and `declare-at-top` where the language declares locals first.
 pub fn check(file: &ParsedFile, functions: &[N], max_locals: usize) -> Vec<Finding> {
     let shape = &file.language.shape;
     let mut out = Vec::new();
@@ -28,11 +23,11 @@ pub fn check(file: &ParsedFile, functions: &[N], max_locals: usize) -> Vec<Findi
             .map(members)
             .unwrap_or_default();
         if shape.declare_first {
-            let name = function_name(func);
+            let name = function_name(func, file.language.spec.name_kinds);
 
             out.extend(
                 late_declaration(&name, &body, shape, max_locals).map(|(decl, message)| {
-                    Finding::new(file, &decl, "declare-at-top", message).about(&name)
+                    Finding::new(file, &decl, DECLARE_AT_TOP, message).about(&name)
                 }),
             );
         }
@@ -40,7 +35,6 @@ pub fn check(file: &ParsedFile, functions: &[N], max_locals: usize) -> Vec<Findi
     out
 }
 
-/// The statement lists of a function, without those of functions nested inside it.
 fn own_lists<'r>(func: &N<'r>, shape: &ShapeSpec, nested: &[&str]) -> Vec<N<'r>> {
     let mut found = Vec::new();
 
@@ -71,7 +65,7 @@ fn single_use_variables(
                     Finding::new(
                         file,
                         &pair[0],
-                        "single-use-variable",
+                        SINGLE_USE_VARIABLE,
                         format!("`{name}` is written once and read once, in the next statement. Use the expression there; keep the name only if it says something the expression does not."),
                     )
                     .about(&name),
@@ -82,14 +76,14 @@ fn single_use_variables(
     out
 }
 
-/// The name `decl` binds when `next` only hands it on and nothing else reads it in the function.
 fn single_use_name(func: &N, pair: &[N], shape: &ShapeSpec) -> Option<String> {
     let (decl, next) = (&pair[0], &pair[1]);
-    let (name, value) = binding(decl).filter(|_| shape.locals.contains(&decl.kind().as_ref()))?;
-    let candidate = hands_on(next, &name) && !names_a_value(&value);
+    let (name, value) =
+        binding(decl, shape).filter(|_| shape.locals.contains(&decl.kind().as_ref()))?;
+    let candidate = hands_on(next, &name, shape) && !names_a_value(&value);
 
     candidate
-        .then(|| reads_of(func, &name))
+        .then(|| reads_of(func, &name, shape))
         .filter(|reads| {
             reads.len() == 2 && decl.range().contains(&reads[0]) && next.range().contains(&reads[1])
         })
@@ -108,7 +102,6 @@ fn named_children<'r>(node: &N<'r>) -> Vec<N<'r>> {
     node.children().filter(|c| c.is_named()).collect()
 }
 
-/// The only named child of `node`, if it has exactly one.
 fn only_child<'r>(node: &N<'r>) -> Option<N<'r>> {
     match named_children(node).as_slice() {
         [only] => Some(only.clone()),
@@ -135,8 +128,7 @@ fn holders<'r>(decl: &N<'r>) -> Vec<N<'r>> {
     holding
 }
 
-/// The name a declaration binds and the node of its value, when it is one plain `name = value`.
-fn binding<'r>(decl: &N<'r>) -> Option<(String, N<'r>)> {
+fn binding<'r>(decl: &N<'r>, shape: &ShapeSpec) -> Option<(String, N<'r>)> {
     let found = holders(decl);
     let [holder] = found.as_slice() else {
         return None;
@@ -156,19 +148,21 @@ fn binding<'r>(decl: &N<'r>) -> Option<(String, N<'r>)> {
         .find_map(|field| holder.field(field))
         .or_else(|| after.into_iter().find(|c| c.is_named()))?;
 
-    Some((name_of(&target)?, unwrap_list(value)))
+    Some((name_of(&target, shape)?, unwrap_list(value)))
 }
 
 /// `a` in `a`, `*a`, `(a)` and in Go's `a :=` list of one; None for tuples, fields and patterns.
-fn name_of(node: &N) -> Option<String> {
+fn name_of(node: &N, shape: &ShapeSpec) -> Option<String> {
     let kind = node.kind();
 
     match kind.as_ref() {
-        k if NAMES.contains(&k) => Some(node.text().to_string()),
+        k if shape.names.contains(&k) => Some(node.text().to_string()),
         "expression_list" | "pointer_declarator" | "reference_declarator" => {
-            only_child(node).and_then(|inner| name_of(&inner))
+            only_child(node).and_then(|inner| name_of(&inner, shape))
         }
-        "variable_declaration" => named_children(node).first().and_then(name_of),
+        "variable_declaration" => named_children(node)
+            .first()
+            .and_then(|first| name_of(first, shape)),
         _ => None,
     }
 }
@@ -183,14 +177,14 @@ fn unwrap_list<'r>(node: N<'r>) -> N<'r> {
 
 /// Where the function reads or writes `name`, as byte offsets in the file, in order. A name inside
 /// a string counts too, since interpolation can read it.
-fn reads_of(func: &N, name: &str) -> Vec<usize> {
+fn reads_of(func: &N, name: &str, shape: &ShapeSpec) -> Vec<usize> {
     let mut found = Vec::new();
 
     walk(func.clone(), |n| {
         let kind = n.kind();
         let in_text = kind.contains("string") || kind.contains("template");
 
-        if NAMES.contains(&kind.as_ref()) && n.text() == name {
+        if shape.names.contains(&kind.as_ref()) && n.text() == name {
             found.push(n.range().start);
         } else if in_text {
             found.extend(occurrences(&n.text(), name, n.range().start));
@@ -203,7 +197,7 @@ fn reads_of(func: &N, name: &str) -> Vec<usize> {
 
 /// The statement is the variable and nothing more: `return x`, `y = x`, or `x` as the last value.
 /// Inside a call or an operator the name often reads better than the expression, so those stay.
-fn hands_on(stmt: &N, name: &str) -> bool {
+fn hands_on(stmt: &N, name: &str, shape: &ShapeSpec) -> bool {
     let mut core = stmt.clone();
     let wrapper = |n: &N| {
         ["statement", "return", "jump", "expression_list"]
@@ -214,7 +208,7 @@ fn hands_on(stmt: &N, name: &str) -> bool {
     while let Some(inner) = only_child(&core).filter(|_| wrapper(&core)) {
         core = inner;
     }
-    let is_name = |n: &N| NAMES.contains(&n.kind().as_ref()) && n.text() == name;
+    let is_name = |n: &N| shape.names.contains(&n.kind().as_ref()) && n.text() == name;
 
     is_name(&core)
         || assigns(&core).is_some_and(|(target, value)| {
@@ -277,7 +271,6 @@ fn names_a_value(value: &N) -> bool {
     literal || condition
 }
 
-/// More than a few locals must be declared together at the top, before the first statement of logic.
 fn late_declaration<'r>(
     name: &str,
     stmts: &[N<'r>],

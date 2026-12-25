@@ -1,3 +1,5 @@
+//! The style checks the rules files define for `ast-grep`: loading them and running them over a file.
+
 use crate::error::LintError;
 use crate::finding::Finding;
 use crate::lang::{LANGUAGES, ParsedFile, Tree, base_check};
@@ -5,21 +7,56 @@ use ast_grep_config::{CombinedScan, GlobalRules, RuleConfig, from_yaml_string};
 use ast_grep_language::SupportLang;
 use std::collections::HashMap;
 
-pub const DEFAULT_MAX_PARAMS: usize = 5;
+pub const BREAK_IN_LOOP: &str = "break-in-loop";
+pub const RETURN_IN_LOOP: &str = "return-in-loop";
+pub const NESTED_IF: &str = "nested-if";
+pub const TOO_MANY_PARAMS: &str = "too-many-params";
+pub const ONE_LINE_FUNCTION: &str = "one-line-function";
+pub const GLOBAL_STATE: &str = "global-state";
+pub const GENERIC_ERROR: &str = "generic-error";
 
-/// The rules of every language, loaded from the rules files.
+pub const CHECKS: [&str; 7] = [
+    BREAK_IN_LOOP,
+    RETURN_IN_LOOP,
+    NESTED_IF,
+    TOO_MANY_PARAMS,
+    ONE_LINE_FUNCTION,
+    GLOBAL_STATE,
+    GENERIC_ERROR,
+];
+
+pub const DEFAULT_MAX_PARAMS: usize = 5;
+pub const MIN_MAX_PARAMS: usize = 2;
+pub const MAX_PARAMS_ERROR: &str = "max-params must be 2 or more";
+
 pub struct StyleChecker {
     rules: Vec<RuleConfig<SupportLang>>,
 }
 
 impl StyleChecker {
-    /// The rules, with the parameter limit of `too-many-params` set to `max_params`.
     pub fn new(max_params: usize) -> Result<Self, LintError> {
-        match max_params {
-            0..=1 => Err(LintError::BadArgument(
-                "max-params must be 2 or more".into(),
-            )),
-            _ => Self::with_limit(max_params),
+        match max_params >= MIN_MAX_PARAMS {
+            true => Self::with_limit(max_params),
+            false => Err(LintError::BadArgument(MAX_PARAMS_ERROR.into())),
+        }
+    }
+
+    pub fn ids(&self) -> Vec<&str> {
+        self.rules.iter().map(|r| r.id.as_str()).collect()
+    }
+
+    /// The rules of each language grouped for scanning, built once so a file does not pay for it again.
+    pub fn scanners(&self) -> Scanners<'_> {
+        let mut grouped: HashMap<SupportLang, Vec<&RuleConfig<SupportLang>>> = HashMap::new();
+
+        for rule in &self.rules {
+            grouped.entry(rule.language).or_default().push(rule);
+        }
+        Scanners {
+            by_lang: grouped
+                .into_iter()
+                .map(|(lang, rules)| (lang, CombinedScan::new(rules)))
+                .collect(),
         }
     }
 
@@ -43,34 +80,13 @@ impl StyleChecker {
             rules: rules.into_iter().flatten().collect(),
         })
     }
-
-    pub fn ids(&self) -> Vec<&str> {
-        self.rules.iter().map(|r| r.id.as_str()).collect()
-    }
-
-    /// The rules of each language grouped for scanning, built once so a file does not pay for it again.
-    pub fn scanners(&self) -> Scanners<'_> {
-        let mut grouped: HashMap<SupportLang, Vec<&RuleConfig<SupportLang>>> = HashMap::new();
-
-        for rule in &self.rules {
-            grouped.entry(rule.language).or_default().push(rule);
-        }
-        Scanners {
-            by_lang: grouped
-                .into_iter()
-                .map(|(lang, rules)| (lang, CombinedScan::new(rules)))
-                .collect(),
-        }
-    }
 }
 
-/// The rules of each language, ready to scan a file.
 pub struct Scanners<'r> {
     by_lang: HashMap<SupportLang, CombinedScan<'r, SupportLang>>,
 }
 
 impl Scanners<'_> {
-    /// The findings of the style rules of the language of `file`.
     pub fn check(&self, file: &ParsedFile, root: &Tree) -> Vec<Finding> {
         self.by_lang
             .get(&file.language.lang)

@@ -1,7 +1,8 @@
+//! A finding: where a check found something, and what it said.
+
 use crate::lang::{self, N, ParsedFile};
 use std::path::{Path, PathBuf};
 
-/// One thing a check found, and where.
 pub struct Finding {
     pub path: PathBuf,
     /// Counted from 1.
@@ -29,7 +30,6 @@ impl Finding {
         }
     }
 
-    /// Names the function or variable the finding is about.
     pub fn about(mut self, symbol: &str) -> Finding {
         self.symbol = Some(symbol.to_string());
         self

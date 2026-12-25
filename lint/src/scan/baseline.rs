@@ -1,6 +1,8 @@
+//! Baselines: record the findings of a run, and hide them in the next ones.
+
 use crate::error::LintError;
 use crate::finding::Finding;
-use crate::scan::paths;
+use crate::scan::files;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -22,26 +24,6 @@ struct Baseline {
 }
 
 type Key = (String, String, String);
-
-/// Path from the config folder, check, and what the finding is about: the function or variable
-/// when it has one, else the message. Not the line and not the numbers in the message, so a
-/// finding does not come back when the code moves or the function gets a little better.
-fn key_of(finding: &Finding, root: &Path) -> Key {
-    let abs = paths::absolute(&finding.path);
-
-    (
-        abs.strip_prefix(root)
-            .unwrap_or(&abs)
-            .display()
-            .to_string()
-            .replace('\\', "/"),
-        finding.check.clone(),
-        finding
-            .symbol
-            .clone()
-            .unwrap_or_else(|| finding.message.clone()),
-    )
-}
 
 /// Records the findings of this run in `file`, so the next runs show only new ones. The entries of
 /// files this run did not scan stay as they were: a partial run says nothing about them.
@@ -74,39 +56,6 @@ pub fn write(
     std::fs::write(file, format!("{text}\n")).map_err(|e| LintError::Write(file.to_path_buf(), e))
 }
 
-/// The recorded findings of files this run did not scan; none when the baseline does not exist yet.
-fn recorded_outside(
-    file: &Path,
-    root: &Path,
-    scanned: &[PathBuf],
-) -> Result<BTreeMap<Key, usize>, LintError> {
-    match file.exists() {
-        false => Ok(BTreeMap::new()),
-        true => Ok(load(file)?
-            .findings
-            .into_iter()
-            .filter(|e| !was_scanned(&root.join(&e.path), scanned))
-            .map(|e| ((e.path, e.check, e.message), e.count))
-            .collect()),
-    }
-}
-
-fn load(file: &Path) -> Result<Baseline, LintError> {
-    let baseline: Baseline = serde_json::from_str(
-        &std::fs::read_to_string(file).map_err(|e| LintError::Read(file.to_path_buf(), e))?,
-    )
-    .map_err(|e| LintError::Config(file.to_path_buf(), e.to_string()))?;
-
-    match baseline.version {
-        VERSION => Ok(baseline),
-        other => Err(LintError::Config(
-            file.to_path_buf(),
-            format!("baseline version {other} is not supported (expected {VERSION})"),
-        )),
-    }
-}
-
-/// What the baseline did to a run.
 pub struct Applied {
     pub shown: Vec<Finding>,
     pub hidden: usize,
@@ -125,6 +74,58 @@ pub fn apply(
     let baseline = load(file)?;
 
     Ok(hide_accepted(baseline, findings, root, scanned))
+}
+
+fn load(file: &Path) -> Result<Baseline, LintError> {
+    let baseline: Baseline = serde_json::from_str(
+        &std::fs::read_to_string(file).map_err(|e| LintError::Read(file.to_path_buf(), e))?,
+    )
+    .map_err(|e| LintError::Config(file.to_path_buf(), e.to_string()))?;
+
+    match baseline.version {
+        VERSION => Ok(baseline),
+        other => Err(LintError::Config(
+            file.to_path_buf(),
+            format!("baseline version {other} is not supported (expected {VERSION})"),
+        )),
+    }
+}
+
+/// The recorded findings of files this run did not scan; none when the baseline does not exist yet.
+fn recorded_outside(
+    file: &Path,
+    root: &Path,
+    scanned: &[PathBuf],
+) -> Result<BTreeMap<Key, usize>, LintError> {
+    match file.exists() {
+        false => Ok(BTreeMap::new()),
+        true => Ok(load(file)?
+            .findings
+            .into_iter()
+            .filter(|e| !was_scanned(&root.join(&e.path), scanned))
+            .map(|e| ((e.path, e.check, e.message), e.count))
+            .collect()),
+    }
+}
+
+/// Path from the config folder, check, and what the finding is about: the function or variable
+/// when it has one, else the message. Not the line and not the numbers in the message, so a
+/// finding does not come back when the code moves or the function gets a little better.
+fn key_of(finding: &Finding, root: &Path) -> Key {
+    let abs = files::absolute(&finding.path);
+
+    (
+        abs.strip_prefix(root)
+            .unwrap_or(&abs)
+            .display()
+            .to_string()
+            .replace('\\', "/"),
+        finding.check.clone(),
+        finding
+            .symbol
+            .clone()
+            .unwrap_or_else(|| finding.message.clone()),
+    )
 }
 
 fn hide_accepted(

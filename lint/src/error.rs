@@ -1,7 +1,8 @@
+//! The errors a run can end with, one variant per kind of failure.
+
 use std::fmt;
 use std::path::PathBuf;
 
-/// The kinds of failure the tool can hit, so the caller can react to each.
 pub enum LintError {
     /// The command line did not parse, or asked for `--help` or `--version`.
     Usage(clap::Error),

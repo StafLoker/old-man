@@ -1,3 +1,5 @@
+//! `duplication`: functions of one language with almost the same structure, across all the files of a run.
+
 use crate::finding::Finding;
 use crate::lang::{LangSpec, N, ParsedFile, function_name, walk};
 use ast_grep_language::SupportLang;
@@ -7,6 +9,13 @@ use std::collections::HashMap;
 use std::collections::hash_map::{DefaultHasher, Entry};
 use std::hash::{Hash, Hasher};
 use std::path::PathBuf;
+
+pub const DUPLICATION: &str = "duplication";
+
+pub const CHECKS: [&str; 1] = [DUPLICATION];
+
+pub const DEFAULT_DUP_THRESHOLD: f64 = 0.95;
+pub const DEFAULT_MIN_DUP_LINES: usize = 8;
 
 const NAMED_COPIES: usize = 4;
 
@@ -30,7 +39,7 @@ pub fn fingerprints(file: &ParsedFile, functions: &[N], min_lines: usize) -> Vec
         .iter()
         .filter(|func| func.end_pos().line() + 1 - func.start_pos().line() >= min_lines)
         .filter_map(|func| {
-            let name = function_name(func);
+            let name = function_name(func, file.language.spec.name_kinds);
 
             (name != "<anonymous>").then(|| {
                 let mut prints: Vec<Print> =
@@ -77,9 +86,8 @@ pub fn compare(functions: &[FunctionPrint], threshold: f64) -> Vec<Finding> {
         .collect()
 }
 
-/// Every pair of functions of the same language that is at least `threshold` alike, as (earlier, later, score).
-/// Twins are compared once, through their first. Within a language, sorted by size, a function is
-/// compared only with the ones close enough in size to reach the threshold. Each function is its own task.
+/// Pairs of one language at least `threshold` alike, as (earlier, later, score). Twins are compared
+/// once, through their first; a function is compared only with those close enough in size.
 fn close_pairs(functions: &[FunctionPrint], threshold: f64) -> Vec<(usize, usize, f64)> {
     let (firsts, mut found) = twins(functions);
     let groups = by_language_and_size(functions, firsts);
@@ -97,7 +105,6 @@ fn close_pairs(functions: &[FunctionPrint], threshold: f64) -> Vec<(usize, usize
     found
 }
 
-/// The functions grouped by language, each group from the smallest to the biggest.
 fn by_language_and_size(functions: &[FunctionPrint], firsts: Vec<usize>) -> Vec<Vec<usize>> {
     let mut by_lang: HashMap<SupportLang, Vec<usize>> = HashMap::new();
 
@@ -113,7 +120,6 @@ fn by_language_and_size(functions: &[FunctionPrint], firsts: Vec<usize>) -> Vec<
         .collect()
 }
 
-/// The pairs of `group[at]` with the bigger functions after it that still reach the threshold in size and score.
 fn alike_after(
     functions: &[FunctionPrint],
     group: &[usize],
@@ -207,7 +213,7 @@ fn report(functions: &[FunctionPrint], first: usize, copies: &[usize], lowest: f
         _ => format!("{head} and {more} more. Keep one."),
     };
 
-    Finding::at(&first.path, first.line, "duplication", message).about(&first.name)
+    Finding::at(&first.path, first.line, DUPLICATION, message).about(&first.name)
 }
 
 fn hash_of<T: Hash>(parts: T) -> u64 {

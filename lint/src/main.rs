@@ -1,12 +1,8 @@
+//! The `oml` binary: reads the arguments, runs, prints, and sets the exit code.
+
 use oml::cli::{self, commands};
 use oml::error::LintError;
 use std::process::ExitCode;
-
-fn execute(args: &[String]) -> Result<commands::Outcome, LintError> {
-    let dir = std::env::current_dir().map_err(|e| LintError::Walk(e.to_string()))?;
-
-    commands::execute(&cli::options_for(args, &dir)?, &dir)
-}
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -30,4 +26,10 @@ fn main() -> ExitCode {
             ExitCode::from(2)
         }
     }
+}
+
+fn execute(args: &[String]) -> Result<commands::Outcome, LintError> {
+    let dir = std::env::current_dir().map_err(|e| LintError::Walk(e.to_string()))?;
+
+    commands::execute(&cli::options_for(args, &dir)?, &dir)
 }
