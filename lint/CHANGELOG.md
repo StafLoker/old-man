@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Its releases are tagged `lint-v<version>`, apart from the plugin's.
 
+## [0.2.0] - 2026-12-25
+
+### Added
+
+- `file-order` (all nine languages): the order the old-man rules ask for inside a file. It flags, once per file or class and at the first:
+  - a constant after a function;
+  - an attribute after a method, in a class;
+  - a public function after a private one.
+- `declare-at-top` now runs on Java.
+
+### Fixed
+
+- `oml-ignore` comments one under the other all reach the line below them. Before, only the last one did, so two findings on one line needed a single comment naming both.
+
+### Changed
+
+- The limits of the checks (`max-complexity`, `dup-threshold`, `min-dup-lines`, `max-params`, `max-locals`) go under a `checks:` key of `.oml.yml`. The old top-level keys are an unknown-field error now, so an old config says what to move. `oml config` prints them the same way.
+- The `help` command is gone: `-h` and `--help` stay, and `oml help` now reads `help` as a path.
+
 ## [0.1.0] - 2026-12-20
 
 First release.

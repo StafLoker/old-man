@@ -65,33 +65,46 @@ Exit code `0` means no findings, `1` findings, `2` bad arguments or a file that 
 
 # Checks
 
-| Check                             | Finds                                                                                             |
-| --------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `break-in-loop`, `return-in-loop` | `break` or `return` inside a loop                                                                 |
-| `global-state`                    | Mutable state at module or file scope; constants are fine                                         |
-| `nested-if`                       | An `if` whose only content is another `if`, with no `else`                                        |
-| `too-many-params`                 | 5 or more parameters                                                                              |
-| `one-line-function`               | A function whose body is one `return`                                                             |
-| `generic-error`                   | A generic error type: `raise Exception`, `throw new Error`, `Result<_, String>` and the like      |
-| `declare-at-top`                  | More than 3 locals and one declared after the first statement of logic (C, C++, Go, Rust, Kotlin) |
-| `single-use-variable`             | A variable written once and only handed on in the next statement: `return x`, `y = x`             |
-| `complexity`                      | A function with a cyclomatic complexity above 10                                                  |
-| `duplication`                     | Functions that are almost the same; one finding per group                                         |
-| `unused-ignore`                   | An `oml-ignore` comment that names no check, or finds nothing on its line or the next             |
+| Check                             | Finds                                                                                                   |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `break-in-loop`, `return-in-loop` | `break` or `return` inside a loop                                                                       |
+| `global-state`                    | Mutable state at module or file scope; constants are fine                                               |
+| `nested-if`                       | An `if` whose only content is another `if`, with no `else`                                              |
+| `too-many-params`                 | 5 or more parameters                                                                                    |
+| `one-line-function`               | A function whose body is one `return`                                                                   |
+| `generic-error`                   | A generic error type: `raise Exception`, `throw new Error`, `Result<_, String>` and the like            |
+| `declare-at-top`                  | More than 3 locals and one declared after the first statement of logic (C, C++, Go, Java, Rust, Kotlin) |
+| `single-use-variable`             | A variable written once and only handed on in the next statement: `return x`, `y = x`                   |
+| `file-order`                      | A constant or an attribute after a function, or a public function after a private one                   |
+| `complexity`                      | A function with a cyclomatic complexity above 10                                                        |
+| `duplication`                     | Functions that are almost the same; one finding per group                                               |
+| `unused-ignore`                   | An `oml-ignore` comment that names no check, or finds nothing on its line or the code below it          |
 
-The checks are heuristics on syntax, so a finding is a place to look, not a verdict. To accept one finding, start a comment with `oml-ignore: <check> -- <reason>` on its line or the line above (`#` in Python, `//` in the rest). It works for every check, and several are separated by commas. A comment that names no check, or finds nothing there, is reported as `unused-ignore`, so dead comments do not pile up. To accept many findings, record them with `--write-baseline`, or turn the check off in the config.
+The checks are heuristics on syntax, so a finding is a place to look, not a verdict. To accept one finding, start a comment with `oml-ignore: <check> -- <reason>` on its line or the line above (`#` in Python, `//` in the rest); comments one under the other speak of the line below all of them. It works for every check, and several are separated by commas. A comment that names no check, or finds nothing there, is reported as `unused-ignore`, so dead comments do not pile up. To accept many findings, record them with `--write-baseline`, or turn the check off in the config.
+
+```python
+def first_even(numbers):
+    for n in numbers:
+        if n % 2 == 0:
+            # oml-ignore: return-in-loop -- the first match ends the search
+            return n
+    return None
+```
+
+The comment goes on the line the finding names (here the `return`), or at the end of that line. Several checks go in one comment, separated by commas: `oml-ignore: nested-if, too-many-params -- reason`.
 
 # Configuration
 
-Put a `.oml.yml` in the project root to ignore paths, turn checks off or change a limit. [`.oml.example.yml`](.oml.example.yml) has every key with its default, and [`oml.schema.json`](oml.schema.json) validates the file.
+Put a `.oml.yml` in the project root to ignore paths, turn checks off or change a limit. [`.oml.example.yml`](.oml.example.yml) has every key with its default.
 
 ```yaml
 ignore: [vendor/]
 disable: [one-line-function]
 overrides:
   - paths: [tests/]
-    disable: [declare-at-top]
-max-complexity: 15
+    disable: [declare-at-top, file-order]
+checks:
+  max-complexity: 15
 ```
 
 # Development
