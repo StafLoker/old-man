@@ -119,7 +119,7 @@ Design a class around how it is used from outside, like an integrated circuit us
 
 ### Order inside a file
 
-Constants first, then the public type with its public members, then its private members in the order they are used. A reader going top to bottom meets the surface first and the details after. `oml` checks the part a tool can see (a constant after a function, a public function after a private one); the order of the private members by use is yours.
+Constants first, then the public type with its attributes (public or private, always at the top of the class), then its public members, then its private members in the order they are used. A reader going top to bottom meets the surface first and the details after.
 
 ### Don't fragment into many small files
 
