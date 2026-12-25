@@ -146,7 +146,7 @@ const LATE_LOCAL: &str = "package a\n\nfunc f() int {\n\ta := 1\n\tb := 2\n\tc :
 #[test]
 fn max_locals_in_the_config_moves_the_limit_of_declare_at_top() {
     let strict = two_languages("locals-default", "ignore: []\n");
-    let loose = two_languages("locals-loose", "max-locals: 10\n");
+    let loose = two_languages("locals-loose", "checks:\n  max-locals: 10\n");
 
     fs::write(strict.join("b.go"), LATE_LOCAL).unwrap();
     fs::write(loose.join("b.go"), LATE_LOCAL).unwrap();
@@ -174,7 +174,7 @@ const FIVE_PARAMS: &str = "def f(a, b, c, d, e):\n    return a\n";
 #[test]
 fn five_parameters_are_flagged_unless_max_params_says_otherwise() {
     let strict = two_languages("params-default", "ignore: []\n");
-    let loose = two_languages("params-loose", "max-params: 6\n");
+    let loose = two_languages("params-loose", "checks:\n  max-params: 6\n");
 
     fs::write(strict.join("c.py"), FIVE_PARAMS).unwrap();
     fs::write(loose.join("c.py"), FIVE_PARAMS).unwrap();
@@ -185,9 +185,9 @@ fn five_parameters_are_flagged_unless_max_params_says_otherwise() {
 #[test]
 fn settings_out_of_range_are_an_error() {
     for (name, config) in [
-        ("zero-complexity", "max-complexity: 0\n"),
-        ("big-threshold", "dup-threshold: 7\n"),
-        ("zero-lines", "min-dup-lines: 0\n"),
+        ("zero-complexity", "checks:\n  max-complexity: 0\n"),
+        ("big-threshold", "checks:\n  dup-threshold: 7\n"),
+        ("zero-lines", "checks:\n  min-dup-lines: 0\n"),
     ] {
         let dir = two_languages(name, config);
         let args = [dir.display().to_string()];
@@ -197,4 +197,16 @@ fn settings_out_of_range_are_an_error() {
             "{name}"
         );
     }
+}
+
+#[test]
+fn an_old_top_level_limit_says_where_it_went() {
+    let dir = two_languages("old-limit", "max-complexity: 15\n");
+    let args = [dir.display().to_string()];
+    let text = match options_for(&args, &dir) {
+        Err(error) => error.to_string(),
+        Ok(_) => String::new(),
+    };
+
+    assert!(text.contains("under `checks:`"), "{text}");
 }

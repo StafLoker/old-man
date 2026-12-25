@@ -151,7 +151,7 @@ fn branching(branches: usize) -> String {
 fn a_function_that_got_simpler_does_not_come_back() {
     let dir = folder("simpler");
     fs::write(dir.join("a.py"), branching(12)).unwrap();
-    fs::write(dir.join(".oml.yml"), "max-complexity: 5\n").unwrap();
+    fs::write(dir.join(".oml.yml"), "checks:\n  max-complexity: 5\n").unwrap();
     lint(&dir, &["--write-baseline", "base.json"]);
     fs::write(dir.join("a.py"), branching(10)).unwrap();
 

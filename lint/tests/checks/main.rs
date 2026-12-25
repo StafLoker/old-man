@@ -5,6 +5,8 @@ mod complexity;
 mod config;
 mod duplication;
 mod exit_code;
+mod languages;
+mod order;
 mod regressions;
 mod shape;
 mod suppress;

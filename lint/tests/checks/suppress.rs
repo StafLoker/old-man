@@ -38,7 +38,10 @@ fn a_comment_above_the_first_copy_silences_duplication() {
         "def a(x):\n    y = x + 1\n    return y\n\n\ndef b(x):\n    y = x + 1\n    return y\n";
     let ignored = format!("# oml-ignore: duplication\n{copies}");
 
-    config(&dir, "min-dup-lines: 1\ndisable: [single-use-variable]\n");
+    config(
+        &dir,
+        "checks:\n  min-dup-lines: 1\ndisable: [single-use-variable]\n",
+    );
     assert!(has(&lint(&dir, copies), "duplication"));
     assert_eq!(lint(&dir, &ignored), "");
 }

@@ -1,7 +1,8 @@
 use crate::common::{self, oml};
 use oml::checks::style::{self, StyleChecker};
-use oml::checks::{CHECKS, shape};
+use oml::checks::{CHECKS, complexity, duplication, order, shape};
 use oml::lang::base_check;
+use oml::scan::suppress;
 use std::fs;
 use std::process::Output;
 
@@ -31,17 +32,66 @@ fn json_output_has_one_object_per_finding() {
 
 #[test]
 fn the_table_of_checks_is_the_set_of_checks_that_exist() {
-    let rules = StyleChecker::new(style::DEFAULT_MAX_PARAMS).ok().unwrap();
-    let mut existing: Vec<&str> = rules.ids().into_iter().map(base_check).collect();
+    let mut existing: Vec<&str> = [
+        style::CHECKS.as_slice(),
+        shape::CHECKS.as_slice(),
+        complexity::CHECKS.as_slice(),
+        duplication::CHECKS.as_slice(),
+        order::CHECKS.as_slice(),
+        suppress::CHECKS.as_slice(),
+    ]
+    .concat();
     let mut listed: Vec<&str> = CHECKS.iter().map(|c| c.id).collect();
 
-    existing.extend(shape::CHECKS);
-    existing.extend(["complexity", "duplication", "unused-ignore"]);
     existing.sort_unstable();
-    existing.dedup();
     listed.sort_unstable();
 
     assert_eq!(existing, listed);
+}
+
+#[test]
+fn the_table_prints_the_defaults_in_use() {
+    let printed: String = CHECKS
+        .iter()
+        .map(|c| c.parameters)
+        .collect::<Vec<_>>()
+        .join(", ");
+    let defaults = [
+        ("max-params", style::DEFAULT_MAX_PARAMS.to_string()),
+        ("max-locals", shape::DEFAULT_MAX_LOCALS.to_string()),
+        (
+            "max-complexity",
+            complexity::DEFAULT_MAX_COMPLEXITY.to_string(),
+        ),
+        (
+            "dup-threshold",
+            duplication::DEFAULT_DUP_THRESHOLD.to_string(),
+        ),
+        (
+            "min-dup-lines",
+            duplication::DEFAULT_MIN_DUP_LINES.to_string(),
+        ),
+    ];
+
+    for (name, value) in defaults {
+        assert!(
+            printed.contains(&format!("{name} (default {value})")),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn the_style_checks_are_the_ids_the_rules_files_report() {
+    let rules = StyleChecker::new(style::DEFAULT_MAX_PARAMS).ok().unwrap();
+    let mut reported: Vec<&str> = rules.ids().into_iter().map(base_check).collect();
+    let mut declared = style::CHECKS.to_vec();
+
+    reported.sort_unstable();
+    reported.dedup();
+    declared.sort_unstable();
+
+    assert_eq!(reported, declared);
 }
 
 #[test]
@@ -82,7 +132,7 @@ fn init_writes_the_example_once() {
 #[test]
 fn print_config_names_the_file_it_came_from() {
     let dir = temp("print");
-    fs::write(dir.join("mine.yml"), "max-complexity: 7\n").unwrap();
+    fs::write(dir.join("mine.yml"), "checks:\n  max-complexity: 7\n").unwrap();
 
     let out = oml(&dir, &["config", "--config", "mine.yml"]);
     let text = String::from_utf8(out.stdout).unwrap();

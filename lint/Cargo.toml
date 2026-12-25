@@ -1,6 +1,6 @@
 [package]
 name = "oml"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Style linter for the old-man rules: style rules, cyclomatic complexity and structural duplication"

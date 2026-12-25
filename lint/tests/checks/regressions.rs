@@ -153,7 +153,7 @@ fn max_params_reaches_the_rules_of_every_language() {
     }
     let loose = text(&oml(&dir, &["--format", "json", "."]).stdout);
 
-    fs::write(dir.join(".oml.yml"), "max-params: 3\n").unwrap();
+    fs::write(dir.join(".oml.yml"), "checks:\n  max-params: 3\n").unwrap();
     let strict = text(&oml(&dir, &["--format", "json", "."]).stdout);
 
     assert!(!loose.contains("too-many-params"), "{loose}");
@@ -196,7 +196,7 @@ fn words_after_the_double_dash_are_paths_even_when_they_look_like_options() {
 #[test]
 fn a_max_params_below_two_is_refused_by_every_command() {
     let dir = folder("max-params-low");
-    fs::write(dir.join(".oml.yml"), "max-params: 1\n").unwrap();
+    fs::write(dir.join(".oml.yml"), "checks:\n  max-params: 1\n").unwrap();
 
     let out = oml(&dir, &["config"]);
 
@@ -252,7 +252,7 @@ fn a_repeated_config_and_a_missing_value_are_errors() {
     let dir = folder("config-first");
 
     fs::write(dir.join("a.py"), "VALUE = 1\n").unwrap();
-    fs::write(dir.join("one.yml"), "max-params: 3\n").unwrap();
+    fs::write(dir.join("one.yml"), "checks:\n  max-params: 3\n").unwrap();
     let first = oml(
         &dir,
         &["config", "--config", "one.yml", "--config", "missing.yml"],
