@@ -1,3 +1,5 @@
+//! `Options`: everything a run reads from the arguments and the config.
+
 use serde::Deserialize;
 use std::path::PathBuf;
 
@@ -7,7 +9,6 @@ pub enum Format {
     Json,
 }
 
-/// What a run does: lint, or answer a question about the tool.
 pub enum Action {
     Lint,
     Explain(Option<String>),
@@ -45,8 +46,10 @@ pub struct Options {
 }
 
 impl Options {
-    /// Whether a check that costs time is on: `disable` naming it skips the work, not only the findings.
-    pub fn runs(&self, check: &str) -> bool {
-        !self.disable.iter().any(|id| id == check)
+    /// Whether a module of checks has one on: `disable` naming all of them skips the work, not only the findings.
+    pub fn runs(&self, checks: &[&str]) -> bool {
+        checks
+            .iter()
+            .any(|check| !self.disable.iter().any(|id| id == check))
     }
 }

@@ -10,7 +10,7 @@
       "items": { "type": "string" }
     },
     "disable": {
-      "description": "Checks to turn off: an id for every language (return-in-loop) or with a language prefix for one (go-return-in-loop). See oml --list-checks.",
+      "description": "Checks to turn off: an id for every language (return-in-loop) or with a language prefix for one (go-return-in-loop). See oml explain.",
       "type": "array",
       "items": { "type": "string" }
     },
@@ -27,40 +27,47 @@
         }
       }
     },
-    "max-complexity": {
-      "description": "Cyclomatic complexity limit per function.",
-      "type": "integer",
-      "minimum": 1,
-      "default": 10
-    },
-    "dup-threshold": {
-      "description": "Structural similarity that counts as duplicate.",
-      "type": "number",
-      "minimum": 0,
-      "maximum": 1,
-      "default": 0.95
-    },
-    "min-dup-lines": {
-      "description": "Shortest function compared for duplication.",
-      "type": "integer",
-      "minimum": 1,
-      "default": 8
-    },
     "baseline": {
       "description": "File with the findings already accepted (written by --write-baseline), relative to this file. They are hidden; only new ones are shown.",
       "type": "string"
     },
-    "max-params": {
-      "description": "too-many-params: a function with this many parameters or more is flagged.",
-      "type": "integer",
-      "minimum": 2,
-      "default": 5
-    },
-    "max-locals": {
-      "description": "declare-at-top: locals a function may have before one must be declared up front.",
-      "type": "integer",
-      "minimum": 0,
-      "default": 3
+    "checks": {
+      "description": "Limits of the checks.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max-complexity": {
+          "description": "Cyclomatic complexity limit per function.",
+          "type": "integer",
+          "minimum": 1,
+          "default": 10
+        },
+        "dup-threshold": {
+          "description": "Structural similarity that counts as duplicate.",
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "default": 0.95
+        },
+        "min-dup-lines": {
+          "description": "Shortest function compared for duplication.",
+          "type": "integer",
+          "minimum": 1,
+          "default": 8
+        },
+        "max-params": {
+          "description": "too-many-params: a function with this many parameters or more is flagged.",
+          "type": "integer",
+          "minimum": 2,
+          "default": 5
+        },
+        "max-locals": {
+          "description": "declare-at-top: locals a function may have before one must be declared up front.",
+          "type": "integer",
+          "minimum": 0,
+          "default": 3
+        }
+      }
     }
   }
 }

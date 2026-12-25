@@ -1,3 +1,5 @@
+//! What each command does: lint, explain, list the checks, show the config, init.
+
 use crate::checks::{self, CHECKS, CheckInfo};
 use crate::cli::report::{self, pretty};
 use crate::config::CONFIG_FILE;
@@ -6,14 +8,13 @@ use crate::error::LintError;
 use crate::finding::Finding;
 use crate::lang;
 use crate::scan::baseline;
-use crate::scan::paths;
+use crate::scan::files;
 use crate::scan::run;
 use serde_json::json;
 use std::path::{Path, PathBuf};
 
 const EXAMPLE_CONFIG: &str = include_str!("../../.oml.example.yml");
 
-/// What a run prints and the code it exits with.
 pub struct Outcome {
     pub out: String,
     pub err: String,
@@ -21,7 +22,6 @@ pub struct Outcome {
 }
 
 impl Outcome {
-    /// A command that only prints, and succeeds.
     fn text(out: String) -> Outcome {
         Outcome {
             out,
@@ -42,7 +42,6 @@ pub fn execute(opts: &Options, dir: &Path) -> Result<Outcome, LintError> {
     }
 }
 
-/// Checks the paths and reports the findings, through the baseline when there is one.
 fn lint(opts: &Options) -> Result<Outcome, LintError> {
     let (found, errors) = run(opts)?;
     let (findings, note) = through_baseline(opts, found)?;
@@ -77,7 +76,7 @@ fn through_baseline(
         None => opts
             .paths
             .iter()
-            .map(|path| paths::absolute(path))
+            .map(|path| files::absolute(path))
             .collect(),
     };
 
@@ -167,10 +166,9 @@ fn indented(code: &str) -> String {
         .join("\n")
 }
 
-/// The settings in force, and the file they came from.
 fn show_config(opts: &Options) -> String {
     let mut text = format!(
-        "# from: {}\nmax-complexity: {}\ndup-threshold: {}\nmin-dup-lines: {}\nmax-params: {}\nmax-locals: {}\n",
+        "# from: {}\nchecks:\n  max-complexity: {}\n  dup-threshold: {}\n  min-dup-lines: {}\n  max-params: {}\n  max-locals: {}\n",
         opts.config_file
             .as_ref()
             .map_or("none (defaults)".to_string(), |p| p.display().to_string()),
@@ -183,9 +181,13 @@ fn show_config(opts: &Options) -> String {
 
     text.push_str(&list_of("ignore", &opts.ignore));
     text.push_str(&list_of("disable", &opts.disable));
+    text.push_str(match opts.overrides.is_empty() {
+        true => "overrides: []\n",
+        false => "overrides:\n",
+    });
     for item in &opts.overrides {
         text.push_str(&format!(
-            "overrides:\n  - paths: {:?}\n    disable: {:?}\n",
+            "  - paths: {:?}\n    disable: {:?}\n",
             item.paths, item.disable
         ));
     }

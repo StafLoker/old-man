@@ -20,8 +20,10 @@ overrides: []
 # `oml --write-baseline .oml-baseline.json .`, then set the path here (relative to this file).
 baseline: # none
 
-max-complexity: 10 # cyclomatic complexity limit per function
-dup-threshold: 0.95 # structural similarity that counts as duplicate
-min-dup-lines: 8 # shortest function compared for duplication
-max-params: 5 # too-many-params: parameters a function may have before it is flagged (5 or more)
-max-locals: 3 # declare-at-top: locals a function may have before one must be declared up front
+# Limits of the checks, by the name of the check they tune (`oml explain` lists them).
+checks:
+  max-complexity: 10 # cyclomatic complexity limit per function
+  dup-threshold: 0.95 # structural similarity that counts as duplicate
+  min-dup-lines: 8 # shortest function compared for duplication
+  max-params: 5 # too-many-params: parameters a function may have before it is flagged (5 or more)
+  max-locals: 3 # declare-at-top: locals a function may have before one must be declared up front

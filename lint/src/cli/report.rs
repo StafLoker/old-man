@@ -1,3 +1,5 @@
+//! How findings and the summary are written, as text or as JSON.
+
 use crate::config::options::Format;
 use crate::error::LintError;
 use crate::finding::Finding;
@@ -47,7 +49,6 @@ pub fn pretty(value: serde_json::Value) -> String {
     format!("{value:#}\n")
 }
 
-/// Findings counted per check and per folder, the biggest first.
 pub fn summary(findings: &[Finding], format: Format) -> String {
     let by_check = tally(findings.iter().map(|f| f.check.clone()));
     let by_folder = tally(findings.iter().map(folder_of));
