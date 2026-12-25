@@ -9,3 +9,8 @@
 *.sh  text eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf
+
+# Rust sources and rules are read by tools that expect LF, also on Windows
+*.rs   text eol=lf
+*.yml  text eol=lf
+*.toml text eol=lf

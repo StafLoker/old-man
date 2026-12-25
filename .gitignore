@@ -1,3 +1,13 @@
+#############
+## Project ##
+#############
+
+refs/
+temp
+TEMP.md
+
+evals/out/
+
 ###########
 ## MacOS ##
 ###########
@@ -68,8 +78,3 @@ $RECYCLE.BIN/
 
 # Built Visual Studio Code Extensions
 *.vsix
-
-
-# Project
-
-temp
