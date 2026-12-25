@@ -1,186 +1,120 @@
 ---
 name: user-manual
 description: >
-  Use this skill whenever the task is to write, review, fix or update documentation for the END USERS of a SOFTWARE product — a desktop, web or mobile application, CLI, or a service with a console: user manual, user guide, quick start, getting-started guide, how-to pages, troubleshooting, FAQ, install/upgrade/uninstall instructions, "docs de usuario", "manual de usuario", "guía de inicio rápido". Also use it when the user says "fix / improve / update the user docs" or after code changes that alter what users see. Teaches the way good product manuals are written (patterns taken from the paper that ships in the box): task-first, numbered one-action steps with a visible result, warnings by severity, plain short sentences, a way out when something fails. Software only: not for physical products, and not for developer-facing docs (use tech-docs).
+  Writes, reviews, fixes and updates documentation for the end users of a
+  software product (an app, a CLI or a service with a console): user manual,
+  quick start, how-to pages, concepts, troubleshooting, FAQ, install, upgrade
+  and uninstall ("user docs", "user manual", "quick start guide").
+  Use it when asked to write or update user docs, and after code changes that
+  alter what users see. Software only; developer and operator docs are
+  tech-docs, the README is readme.
 ---
 
-# User Manual Skill
+# User Manual
 
-Write, fix and update documentation for people who want to **use** a product,
-not understand it.
+Write, fix and update documentation for people who want to **use** a product, not understand it.
 
-Core idea: the reader is busy doing, not reading. A manual is the shortest
-path from "I want X" to "X is done", plus a way out when it fails. Everything
-else is optional and must not sit in the way.
+The reader is busy doing, not reading. A manual is the shortest path from "I want X" to "X is done", plus a way out when it fails. Everything else is optional and must not be in the way.
 
----
+## Step 0: Establish context (always first)
 
-## Step 0 — Establish context (always first)
+From the repo and existing docs, before asking anything:
 
-Find out, from the repo and existing docs before asking anything:
+- **Product shape:** GUI app, web app, mobile app, CLI, service with a console. It decides whether steps are clicks, taps or commands.
+- **Reader:** who they are, what they know, what they want done. Two readers (operator and admin) are two doc sections, not one blend.
+- **Language and address form:** copy the existing docs; if none, ask once. One form of address everywhere.
+- **Project conventions:** glossary, terminology notes, component syntax (image components, admonitions), `memory/` or the agent instruction files (`CLAUDE.md`, `AGENTS.md`, rule files). They override this skill on syntax and vocabulary.
+- **What you can see:** a UI cannot be seen from code. A wrong label sends the reader to a screen that does not exist, so take labels, menus and defaults from the source strings, the running app or screenshots. Mark anything unconfirmed with `TODO(author): <what to confirm>` in the draft, so a search for `TODO` finds it, and list it in the report.
 
-- **Product shape**: GUI app, web app, mobile app, CLI, service with a
-  console. Decides whether steps are clicks, taps or commands.
-- **Reader**: who they are, what they already know, what they want to get
-  done. Two readers (operator and admin) = two doc sections, not one blend.
-- **Language and address form**: copy the existing docs. If none, ask once.
-  Use one form of address everywhere.
-- **Project conventions**: glossary, terminology notes, component syntax
-  (image components, admonitions), `memory/` or `CLAUDE.md` rules. Obey them.
-  They override this skill on syntax and vocabulary.
-- **What you can see**: you cannot see a UI from code. Never invent labels,
-  menus, defaults or screens. Read the source for real strings, run the app
-  if you can, or ask for screenshots. Anything unconfirmed gets `UNVERIFIED`
-  in the draft and in your report.
-
-Pick the mode: **Write** (nothing exists), **Fix** (docs exist, quality
-issues), **Update** (docs exist, the product changed). Say which.
-
----
+Pick the mode: **Write** (nothing exists), **Fix** (docs exist, quality issues), **Update** (docs exist, the product changed). Say which.
 
 ## Mode: Write
 
-1. **List user goals**, not features. "Create a flow", "Restore a backup",
-   not "The Flow menu". Each goal becomes one task page.
-2. **Lay out the set** in this order (skip what the product has no use for):
-   1. _Start here_ — what it is, who it is for, what you need, the paths
-      ("first time → Quick start; upgrading → Upgrade").
-   2. _Quick start_ — happy path only, first success in minutes.
-   3. _Install / upgrade / uninstall / versions_.
-   4. _Tasks_ — one page per goal.
-   5. _Reference_ — settings, shortcuts, limits, formats, as tables.
-   6. _Troubleshooting_ and _FAQ_.
-   7. _Glossary_.
-   8. _Security, legal, support contact_ — kept apart from the steps.
-3. **Write each task page** from `references/page-templates.md`.
-4. **Check** against `references/checks.md`. Fix before showing.
-
----
+1. **List user goals**, not features: "Create a flow", "Restore a backup", not "The Flow menu". Each goal is one task page.
+2. **Group the goals by area of the product or stage of the work** (create, share, publish), in the user's words. The manual is organised like this, not by type of page: there is no "Tasks" section and no "Reference" section holding every area.
+3. **Lay out the set** in this order, skipping what the product does not need:
+   1. *Start here:* what it is, who it is for, a table "you want to → go to".
+   2. *Quick start:* happy path only, first success in minutes.
+   3. *Install / upgrade / uninstall / versions.*
+   4. *Concepts:* one page with the few terms the user must understand first, in the order they meet them. Only when the reader must understand them before the tasks.
+   5. *One section per area:* an index page, then one page per goal. Where the area has reference tables, they sit in it.
+   6. *Troubleshooting* and *FAQ.*
+   7. *Glossary.*
+   8. *Security, legal, support contact,* kept apart from the steps.
+4. **Write each page** from `references/page-templates.md`.
+5. **Check** against `references/checks.md` and fix the level 1 findings. Follow the quick start and the install on a clean setup when you can.
+6. **Report** what you wrote, every `TODO(author)`, and what you did not run or confirm.
 
 ## Mode: Fix
 
-1. Run the checks in `references/checks.md` on every page. Report findings
-   first, grouped by level, each with what the reader suffers.
-2. Fix: split pages that mix purposes, turn prose procedures into numbered
-   steps, add missing prerequisites/results/recovery, unify terms, cut filler.
-3. **Never change facts.** If a fix needs information you do not have (where
-   a download comes from, what an option does, what a state means), leave a
-   visible `TODO(author): …` and list it in your report. Do not guess.
-4. Keep terminology, tone and component syntax of the existing docs.
-5. Contradictions between pages (names, counts, paths) go in the report even
-   if you cannot tell which side is right.
-
----
+1. Run `references/checks.md` on every page. Report findings first, grouped by level, each with what the reader suffers.
+2. Fix: split pages that mix purposes, turn prose procedures into numbered steps, add missing prerequisites, results and recovery, unify terms, cut filler.
+3. Keep the facts as they are: the author knows them and you may not. Where a fix needs information you lack (where a download comes from, what an option does), leave `TODO(author): …` and list it.
+4. Keep the existing terminology, tone and component syntax. Report contradictions between pages even when you cannot tell which side is right.
 
 ## Mode: Update
 
-1. Get the change range: latest tag to `HEAD`, or a ref the user gives
-   (`git log`, `git diff --stat`).
-2. Translate code changes into **user-visible** changes (new option, renamed
-   label, removed feature, changed default, new requirement). Pure internals
-   change no page.
-3. Find the affected pages by searching the docs for the old labels, names
-   and settings. Edit only those pages.
+1. Take the change range: latest tag to `HEAD`, or a ref the user gives (`git log`, `git diff --stat`).
+2. Turn code changes into **user-visible** changes (a new option, a renamed label, a removed feature, a changed default, a new requirement). Pure internals change no page.
+3. Find affected pages by searching the docs for the old labels, names and settings; edit only those.
 4. Add pages for new goals; delete or redirect pages for removed ones.
 5. Update version statements.
-6. Report: pages changed, pages added/removed, user-visible changes found
-   with no page yet, anything `UNVERIFIED`.
+6. Report: pages changed, added or removed, user-visible changes with no page yet, every `TODO(author)`.
 
----
-
-## Rules that apply in every mode
+## Rules for every mode
 
 ### Procedures
-
-- Numbered list, one action per step, imperative verb first
-  ("Click **Start**."), present tense, short.
-- When the reader could lose their place, split into sub-procedures by
-  sub-goal, each with its own heading.
-- Before step 1: what the reader needs (software, rights, files, time) when
-  it is not obvious, and which branch applies ("Already signed in? Skip to
-  step 4.").
-- After a step that changes something, one unnumbered result line naming
-  something observable: "The status shows **Connected**." "The list shows 3 rows."
-- Name UI elements exactly as on screen, in **bold**. Never paraphrase a label.
-- Branches ("if A… if B…") become separate short procedures or a table,
-  never one paragraph.
-- Where failure is plausible, say what it looks like and the cheapest fix:
-  "If nothing happens, check your network connection. If it still fails, see
-  _Troubleshooting_."
+- Numbered list, one action per step, imperative verb first ("Click **Start**."), short. A step with its own code block and result may be a heading ("Step 2: Sign in") instead of a list item, as in CLI quick starts.
+- Split into sub-procedures by sub-goal, each with a heading, when the reader could lose their place.
+- Before step 1: what the reader needs (software, rights, files, time) when not obvious, and which branch applies ("Already signed in? Skip to step 4.").
+- After a step that changes something, one unnumbered result line naming something observable: "The status shows **Connected**." "The list shows 3 rows."
+- Name UI elements exactly as on screen, in **bold**, spelled as the screen spells them, so the reader can find them. A menu path uses arrows: **Settings** → **Members**. Text the reader types, and names of options and variables, go in `code`.
+- Branches ("if A… if B…") become separate short procedures or a table, not one paragraph.
+- Where failure is plausible, say what it looks like, quoting the error text exactly as the reader sees it, and the cheapest fix: "If nothing happens, check your network connection. If it still fails, see *Troubleshooting*."
+- Variants (OS, surface, language) are labelled blocks declared before step 1, each with its own numbered list, the recommended one first. Mixed in one list, the reader follows the wrong branch.
 
 ### Warnings
+Three tiers by consequence, used rarely:
+- **Danger / Warning:** data loss, security exposure, irreversible action. Says what happens and how to avoid it.
+- **Caution:** may damage or break the task.
+- **Note / Tip:** helpful, harmless.
 
-Three tiers, by consequence, used rarely:
-
-- **Danger / Warning**: data loss, security exposure, irreversible action. Says what
-  happens and how to avoid it.
-- **Caution**: may damage or break the task.
-- **Note / Tip**: helpful, harmless.
-
-A prohibition always carries its reason ("Do not X; it deletes Y."). Warnings
-sit right before the step they affect. Never put steps or commands inside a
-warning box.
+Use the project's callout syntax. A prohibition carries its reason ("Do not X; it deletes Y."). A warning sits right before the step it affects, and holds no steps or commands, which the reader would skip. A step that handles a key, token or log says not to print or share it.
 
 ### Language
-
-- Present tense, active voice, you-form. One form of address.
-- One idea per sentence. A sentence the reader must read twice gets split.
-- **One term per concept.** Choose it, put it in the glossary, use it
-  everywhere, including UI labels and other doc sets. Never alternate
-  synonyms for variety.
-- Define a term at first use or link to the glossary. Avoid jargon, internal
-  names and acronyms the user never sees.
-- No reassurance or marketing ("easy", "powerful", "don't worry"). Every
-  sentence carries an action or a fact.
-- Units with a space and the same notation throughout ("15 s", "Ctrl+S").
+- Present tense, active voice, you-form, one form of address. The opening of a quick start may promise the result in the future ("By the end you will…").
+- One idea per sentence; split one the reader must read twice.
+- **One term per concept:** pick it, put it in the glossary, use it everywhere (UI labels and other doc sets included). No synonyms for variety.
+- Define a term at first use or link the glossary. No jargon, internal names or acronyms the user never sees.
+- No reassurance or marketing ("easy", "powerful", "don't worry"): every sentence carries an action or a fact.
+- Units with a space and one notation ("15 s", "Ctrl+S").
 - Say what to do, not what the product "allows" or "lets you".
 
-### Structure and navigation
+### What a reference holds
+Only what the reader looks up to decide or to act in the product: settings, roles and permissions, shortcuts, limits, formats, messages, and for a CLI its commands, options and exit codes. An item that only one task uses sits in that task; a table is for items many tasks or readers look up. Internals the user never meets are not documented (field names, debug output). A reference never holds steps; it links the task that uses each item.
 
-- One page, one purpose. A page that mixes concepts, reference and steps is
-  split: steps stay, the rest is linked.
+### Structure and navigation
+- One page, one purpose. A page mixing concepts, reference and steps is split: steps stay, the rest is linked.
 - Every page opens with one sentence: what you will achieve, and who needs it.
 - Headings are the reader's goals or symptoms, not feature names.
-- Cross-link to the exact section; no "see above".
-- Say each fact once. Repeated notes go in one shared place and are included
-  or linked.
+- Each area has an index page: one or two sentences, then a line per page. When the area offers several ways to do the same thing, the index has a "Which one?" table so the reader chooses before opening a page.
+- Related links of a short task go inside the text where they apply; a "Related" list is for pages with real next steps.
+- Link to the exact section; no "see above".
+- Say each fact once; repeated notes live in one shared place, included or linked.
 
 ### Images
-
-- An image supports the text; it never replaces it. Settings, shortcuts and
-  values must exist as text or tables.
-- One annotated image per step group, callouts numbered in step order.
-- Describe the image in alt text in the page language; never "Step 1".
-- Screenshots go stale: crop to the relevant area and avoid version numbers
-  and personal data.
+- An image supports the text, never replaces it: values and settings also exist as text. A CLI needs none.
+- One image per step group, cropped, callouts numbered in step order, no version numbers or personal data (screenshots go stale).
+- Alt text describes what the image shows, in the page language.
 
 ### Cover the long tail
+For each task ask: what is needed first, what if it fails, how is it undone, what does it cost (time, data, licence)? A missing answer becomes a section or a `TODO(author)`.
 
-Before finishing, ask for each task: what does the reader need first, what if
-it fails, how do I undo it, what does it not do, what does it cost
-(time, data loss, licence). Missing answers become sections or `TODO(author)`.
+## References
 
----
+- `references/page-templates.md`: skeletons for start-here, quick start, section index, concepts, task, install/upgrade/uninstall, reference, troubleshooting, FAQ, glossary. Read when writing or restructuring a page.
+- `references/checks.md`: checks by severity (wrong or harmful, cannot finish, hard to read). Read in Fix mode and before finalising any mode.
 
-## Reference material
+## Done when
 
-- **`references/page-templates.md`** — skeletons for: start-here, quick
-  start, task, install/upgrade/uninstall, reference, troubleshooting, FAQ,
-  glossary. Read when writing or restructuring a page.
-- **`references/checks.md`** — checks by severity: wrong or harmful, cannot
-  finish, hard to read. Read in Fix mode and before finalising any mode.
-
----
-
-## Quality checklist (before finalising)
-
-- [ ] Mode stated; context (reader, language, conventions) established
-- [ ] Every task page: goal sentence, prerequisites, numbered steps, result
-      lines, recovery pointers
-- [ ] No level 1 finding left open; every step is one action
-- [ ] Warnings tiered, with reasons, before the step they affect
-- [ ] One term per concept; glossary current; address form consistent
-- [ ] Nothing invented: unknowns are `UNVERIFIED` or `TODO(author)`
-- [ ] Troubleshooting, upgrade and uninstall exist or their absence is
-      reported
-- [ ] Links and anchors resolve
+No level 1 finding is open, every unknown is a `TODO(author)`, and the report says what was not run.
