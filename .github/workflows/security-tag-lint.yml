@@ -1,0 +1,54 @@
+name: Security tag lint
+
+on:
+  push:
+    branches: [main]
+    paths: ["lint/Cargo.toml"]
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    name: Tag a merged security update
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Only the pull request of the security update bot is released by itself. If the release fails,
+      # re-run the failed jobs of this run: the tag is already there and the tag job would not start it again.
+      - name: Tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' lint/Cargo.toml | head -1)
+          tag="lint-v$version"
+          branches=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[].head.ref')
+
+          if grep -qx bot/security-update <<< "$branches" && ! git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "$tag" -m "Release of version $version"
+            git push origin "$tag"
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          fi
+
+  # A tag pushed with the default token starts no workflow, so the release is called from here.
+  release:
+    name: Release
+    needs: tag
+    if: needs.tag.outputs.tag != ''
+    uses: ./.github/workflows/release-lint.yml
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
+    permissions:
+      contents: write
+      attestations: write
+      id-token: write

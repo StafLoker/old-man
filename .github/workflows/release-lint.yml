@@ -4,12 +4,21 @@ on:
   push:
     tags:
       - "lint-v*.*.*"
+  workflow_call:
+    inputs:
+      tag:
+        description: The tag to release, such as lint-v0.2.1
+        required: true
+        type: string
 
 permissions:
   contents: read
 
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ inputs.tag || github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -22,10 +31,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
 
       - name: Compare
         run: |
-          tag="${GITHUB_REF_NAME#lint-v}"
+          tag="${TAG#lint-v}"
           crate=$(sed -n 's/^version = "\(.*\)"/\1/p' lint/Cargo.toml | head -1)
           [ "$tag" = "$crate" ] || { echo "tag $tag but lint/Cargo.toml says $crate"; exit 1; }
 
@@ -57,6 +68,8 @@ jobs:
             sha: sha256sum
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
 
       - name: Install Rust
         shell: bash
@@ -70,7 +83,7 @@ jobs:
       - name: Package
         shell: bash
         run: |
-          name="oml-${GITHUB_REF_NAME#lint-}-${{ matrix.target }}"
+          name="oml-${TAG#lint-}-${{ matrix.target }}"
           mkdir "$name"
           cp "lint/target/${{ matrix.target }}/release/oml${{ matrix.exe }}" LICENSE "$name/"
           tar -czf "$name.tar.gz" "$name"
@@ -97,10 +110,12 @@ jobs:
       - name: Get version from tag
         id: version
         run: |
-          echo "version=${GITHUB_REF#refs/tags/lint-v}" >> "$GITHUB_OUTPUT"
-          echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#lint-v}" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
 
       - name: Extract changelog for version
         id: changelog

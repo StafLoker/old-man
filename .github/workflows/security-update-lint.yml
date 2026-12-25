@@ -1,0 +1,75 @@
+name: Security update lint
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: security-update-lint
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update vulnerable dependencies
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: lint
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
+      - name: Audit
+        run: cargo audit --file lint/Cargo.lock --json > audit.json || [ -s audit.json ]
+
+      - name: Update
+        id: update
+        run: python3 .github/scripts/security_update.py audit.json body.md
+
+      - name: Check the update
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          cargo clippy --locked --all-targets --manifest-path lint/Cargo.toml -- -D warnings
+          cargo test --locked --manifest-path lint/Cargo.toml
+
+      - name: Label
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create bot --color 6E7781 --description "Opened by a workflow" --force
+          gh label create security-update --color D93F0B --description "Dependency update that fixes a vulnerability" --force
+
+      # A pull request made with the default token starts no CI. A token in SECURITY_PR_TOKEN
+      # (a PAT or a GitHub App token that can write contents and pull requests) makes it start.
+      - name: Open the pull request
+        if: steps.update.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ secrets.SECURITY_PR_TOKEN || github.token }}
+          branch: bot/security-update
+          delete-branch: true
+          title: "[BOT-SecUpd] Update dependencies to fix security problems (lint ${{ steps.update.outputs.version }})"
+          commit-message: "chore(lint): update dependencies to fix security problems"
+          body-path: body.md
+          labels: |
+            bot
+            security-update
+          add-paths: |
+            lint/Cargo.toml
+            lint/Cargo.lock
+            lint/CHANGELOG.md
+
+      # The vulnerabilities the update could not fix are not left in a log nobody reads: the run turns red.
+      - name: Fail when a vulnerability has no fix
+        if: steps.update.outputs.unfixed == 'true'
+        run: exit 1

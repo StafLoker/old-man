@@ -1,0 +1,44 @@
+name: Security lint
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ["lint/Cargo.toml", "lint/Cargo.lock", ".github/workflows/security-lint.yml"]
+  push:
+    branches: [main]
+    paths: ["lint/Cargo.toml", "lint/Cargo.lock", ".github/workflows/security-lint.yml"]
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # A pull request or a push only reports; the weekly and the manual run fix, and the update audits by itself.
+  audit:
+    name: Known vulnerabilities (cargo-audit)
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-audit
+
+      - run: cargo audit --file lint/Cargo.lock
+
+  update:
+    name: Update the vulnerable dependencies
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/security-update-lint.yml
+    secrets: inherit
+    permissions:
+      contents: write
+      pull-requests: write
