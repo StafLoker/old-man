@@ -3,7 +3,7 @@
 use crate::checks;
 use crate::finding::Finding;
 use crate::lang::{self, N, ParsedFile, Tree};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 const MARKER: &str = "oml-ignore:";
@@ -16,12 +16,18 @@ pub struct Directive {
     pub id: String,
     /// The comment follows code on its line, so it speaks of that line only.
     pub trailing: bool,
+    /// The line a comment on its own line speaks of: the first below the comments of a stack.
+    pub target: usize,
 }
 
 impl Directive {
     /// The comment is about the `unused-ignore` check itself, so it cannot excuse its own report.
     fn names_unused_ignore(&self) -> bool {
         lang::base_check(&self.id) == UNUSED_IGNORE
+    }
+
+    fn stacks(&self) -> bool {
+        !self.trailing && !self.names_unused_ignore()
     }
 }
 
@@ -42,6 +48,7 @@ pub fn directives_in(file: &ParsedFile, tree: &Tree) -> Vec<Directive> {
             }
             !is_comment
         });
+        stack_targets(&mut found);
     }
     found
 }
@@ -74,12 +81,28 @@ pub fn with_unused(
     findings
 }
 
+/// Comments on their own lines one under the other speak of the same line: the one under the stack.
+/// A comment about `unused-ignore` speaks of the comment below it, so it is not part of a stack.
+fn stack_targets(found: &mut [Directive]) {
+    let standing: HashSet<usize> = found
+        .iter()
+        .filter(|d| d.stacks())
+        .map(|d| d.line)
+        .collect();
+
+    for directive in found.iter_mut().filter(|d| d.stacks()) {
+        while standing.contains(&directive.target) {
+            directive.target += 1;
+        }
+    }
+}
+
 /// Shared by the suppression and by the unused-ignore check.
 fn covers(directive: &Directive, finding: &Finding) -> bool {
     let about_itself = directive.names_unused_ignore() && finding.check == UNUSED_IGNORE;
     let own_line = directive.line == finding.line && !about_itself;
 
-    own_line || (!directive.trailing && directive.line + 1 == finding.line)
+    own_line || (!directive.trailing && directive.target == finding.line)
 }
 
 fn comment_directives(node: &N, lines: &[&str]) -> Vec<Directive> {
@@ -97,6 +120,7 @@ fn comment_directives(node: &N, lines: &[&str]) -> Vec<Directive> {
                 line: first + i,
                 id,
                 trailing: !own_line,
+                target: first + i + 1,
             })
         })
         .collect()
@@ -160,7 +184,7 @@ fn problem(findings: &[&Finding], disabled: &[String], directive: &Directive) ->
     match (known, idle, used) {
         (false, _, _) => Some(format!("`{id}` is not a check. See `oml explain`.")),
         (true, false, false) => Some(format!(
-            "`{id}` finds nothing on this line or the next. Remove the comment."
+            "`{id}` finds nothing on its line or the code below it. Remove the comment."
         )),
         _ => None,
     }

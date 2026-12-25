@@ -143,3 +143,14 @@ fn unused_ignore_can_be_turned_off() {
     config(&dir, "disable: [unused-ignore]\n");
     assert_eq!(lint(&dir, "# oml-ignore: return-in-loop\nVALUE = 1\n"), "");
 }
+
+#[test]
+fn comments_one_under_the_other_speak_of_the_same_line() {
+    let dir = temp("stacked");
+    let source = "def f(a, b, c, d, e): return a\n";
+    let stacked = "# oml-ignore: too-many-params\n# oml-ignore: one-line-function\ndef f(a, b, c, d, e): return a\n";
+
+    assert!(has(&lint(&dir, source), "too-many-params"));
+    assert!(has(&lint(&dir, source), "one-line-function"));
+    assert_eq!(lint(&dir, stacked), "");
+}

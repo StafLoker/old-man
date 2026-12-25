@@ -127,7 +127,7 @@ pub const CHECKS: &[CheckInfo] = &[
     CheckInfo {
         id: suppress::UNUSED_IGNORE,
         scope: Scope::Every,
-        summary: "an `oml-ignore` comment that names no check, or finds nothing on its line or the next",
+        summary: "an `oml-ignore` comment that names no check, or finds nothing on its line or the code below it",
         parameters: "",
         why: "A comment that silences nothing stays behind when the code changes, and then hides the next real finding that lands on that line.",
         bad: "# oml-ignore: return-in-loop\nvalue = compute()",
