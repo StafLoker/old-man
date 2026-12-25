@@ -36,7 +36,7 @@ pub const JAVA: Language = Language {
     shape: ShapeSpec {
         lists: &["block"],
         locals: &["local_variable_declaration"],
-        declare_first: false,
+        declare_first: true,
         names: &["identifier"],
     },
     order: &JavaOrder,

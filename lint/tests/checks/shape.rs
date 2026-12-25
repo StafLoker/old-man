@@ -79,6 +79,23 @@ fn declarations_after_code_need_more_than_three_locals() {
 }
 
 #[test]
+fn declarations_after_code_are_found_in_java_but_not_a_loop_variable() {
+    let many = "class K {\n  int f() {\n    int a = 1;\n    int b = 2;\n    int c = 3;\n    g();\n    int d = 4;\n    return a + b + c + d;\n  }\n}\n";
+    let in_loops = "class K {\n  int f() {\n    int a = 1;\n    int b = 2;\n    int c = 3;\n    for (int i = 0; i < a; i++) { g(i); }\n    try (var in = open()) { g(in); }\n    return a + b + c;\n  }\n}\n";
+
+    assert_eq!(checks(SupportLang::Java, many), ["declare-at-top"]);
+    assert!(checks(SupportLang::Java, in_loops).is_empty());
+}
+
+#[test]
+fn a_loop_variable_is_not_a_late_declaration_in_c_and_cpp() {
+    let source = "int f() {\n    int a = 1;\n    int b = 2;\n    int c = 3;\n    for (int i = 0; i < a; i++) { g(i); }\n    return a + b + c;\n}\n";
+
+    assert!(checks(SupportLang::C, source).is_empty());
+    assert!(checks(SupportLang::Cpp, source).is_empty());
+}
+
+#[test]
 fn a_variable_that_is_the_whole_next_statement_is_found() {
     let found = [
         "def f():\n    x = g()\n    return x\n",
