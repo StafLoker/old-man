@@ -1,0 +1,4 @@
+# Settings of oml for this repository.
+ignore:
+  - lint/tests/
+  - evals/

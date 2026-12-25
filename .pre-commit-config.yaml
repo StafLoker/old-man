@@ -1,0 +1,50 @@
+# Commit: the fast checks of the CI. Push: the tests and the tool linting its own source.
+# Only when the files they read changed.
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+repos:
+  - repo: local
+    hooks:
+      - id: fmt
+        name: cargo fmt
+        entry: cargo fmt --check --manifest-path lint/Cargo.toml
+        language: system
+        files: ^lint/.*\.rs$
+        pass_filenames: false
+
+      - id: clippy
+        name: cargo clippy
+        entry: cargo clippy --locked --all-targets --manifest-path lint/Cargo.toml -- -D warnings
+        language: system
+        files: ^lint/(src/|tests/|Cargo\.(toml|lock))
+        pass_filenames: false
+
+      - id: actionlint
+        name: actionlint
+        entry: actionlint
+        language: system
+        files: ^\.github/workflows/.*\.ya?ml$
+
+      - id: test
+        name: cargo test
+        entry: cargo test --locked --manifest-path lint/Cargo.toml
+        language: system
+        files: ^lint/(src/|tests/|rules/|Cargo\.(toml|lock))
+        pass_filenames: false
+        stages: [pre-push]
+
+      - id: rules
+        name: ast-grep rule tests
+        entry: ast-grep test --config lint/tests/config/sgconfig.yml --skip-snapshot-tests
+        language: system
+        files: ^lint/(rules/|tests/config/)
+        pass_filenames: false
+        stages: [pre-push]
+
+      - id: self-lint
+        name: oml lints its own source
+        entry: cargo run --locked --manifest-path lint/Cargo.toml -- lint/src
+        language: system
+        files: ^lint/(src/|rules/|Cargo\.(toml|lock))
+        pass_filenames: false
+        stages: [pre-push]
