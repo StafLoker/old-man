@@ -77,7 +77,7 @@ MODEL=haiku evals/cases.sh [case ...]                                           
 - **`hooks/hooks.json` is settled:** do not edit it unless asked. Hooks must run on macOS, Linux and Windows, so scripts are Node, not shell.
 - **Descriptions carry the triggers, in English only.** An agent decides from the description whether to open a skill; the body is read after.
 - **An exception to a lint rule goes in `.oml.yml`,** never hard-coded in the linter: a justified finding is fine, the linter is triage.
-- **`skills/tech-docs/SKILL.md` stays under about 9.8 KB:** a hook injects it whole, and hook output is capped.
+- **The body of `skills/tech-docs/SKILL.md` (without its frontmatter) stays under about 9.8 KB:** a hook injects it whole, and hook output is capped.
 - **No `Co-Authored-By` or other agent line in a commit,** even if the tool would add one.
 
 ## Conventions

@@ -29,6 +29,7 @@ Each line is `path:line: check: message`. No lines: say `No findings` and stop. 
 Read `skills/old-man/SKILL.md`, `skills/old-man/references/rules.md` and the file language's reference. Fix each finding at its cause the way the rules describe: restructure the loop instead of leaving a `break` in it, merge the nested `if`, group the parameters into a type, move the global into the scope that owns it.
 
 - **Behaviour does not change.** A fix needing a decision (a signature used by other callers, two functions that look alike but should differ) is not applied: report it with the reason.
+- A fix must not trade one finding for another. The shortest rewrite (a comprehension, `next(...)`, a ternary chain) often leaves a `one-line-function` or a new `return`; keep the shape the rules ask for instead: the exit condition in the loop header and one result variable, so the body is more than one line.
 - Complexity and duplication findings are fixed only when the fix is local and clear; otherwise report and leave them.
 - A `file-order` finding is fixed by moving the function, constant or attribute as it is, with its comments and decorators, to where the rule puts it: constants first, then the attributes of a class, then the public members, then the private ones in the order they are used. Moving changes no behaviour, but move a constant only if the code above it does not need it first.
 - An `unused-ignore` finding is fixed by removing that comment.

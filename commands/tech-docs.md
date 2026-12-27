@@ -4,7 +4,7 @@ argument-hint: <create|review|fix|update> [what or where]
 allowed-tools: Read, Glob, Grep, Write, Edit, Agent, Skill, Bash(git log:*), Bash(git diff:*), Bash(git tag:*), Bash(git status:*), Bash(git ls-files:*)
 ---
 
-Work on this project's documentation with the skill in `skills/tech-docs/SKILL.md`. Read it first and follow it.
+Work on this project's documentation with the `tech-docs` skill (`skills/tech-docs/SKILL.md`): read it first and follow it.
 
 The first word of `$ARGUMENTS` picks the action; the rest is its target. No arguments: ask which action in one line and stop.
 

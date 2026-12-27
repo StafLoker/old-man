@@ -33,7 +33,7 @@ Each line is `path:line: check: message`; these findings are certain, report eac
 - Every finding has a concrete case: this input or situation leads to this wrong result. No case, no finding.
 - Before calling code unused, grep the whole tree, tests and config included: a caller you did not see makes the finding wrong.
 - A `shortcut: <limit>, <trigger>` comment is a decision, not a finding, unless the case at hand already crosses its limit.
-- Propose the smallest fix; prefer one that deletes code. No taste, no "consider", no vague worries. Two equally reasonable shapes: say nothing.
+- Propose the smallest fix that `oml` would also accept (a `next(...)` one-liner replaces a `return` in a loop with a `one-line-function`); prefer one that deletes code. No taste, no "consider", no vague worries. Two equally reasonable shapes: say nothing.
 
 ## 5. Report
 
