@@ -36,7 +36,7 @@ Skill mode **Fix**: report the findings, then repair them. Keep the facts as the
 
 ## update `[git ref]`
 
-Skill mode **Update** over `[git ref]..HEAD`. Default: from the latest tag. Read a long range as in step 1 of `/old-man:changelog`. Only user-visible changes reach the docs.
+Skill mode **Update** over `[git ref]..HEAD`. Default: from the latest tag. Run it per finished change or release, not per commit. Read a long range as in step 1 of `/old-man:changelog`. Only user-visible changes reach the docs.
 
 ## Every action
 
