@@ -4,10 +4,11 @@ description: >
   Conventions for the server side of an application that old-man does not
   decide: the fixed envelope of every REST response, the root, admins and
   users hierarchy with creating root from the CLI, and how the commands of a
-  program are named and grouped. Use it when the task is to write or change an
-  endpoint, a response, the users and roles of a server, or its command line.
-  Not for how the code itself is shaped (old-man), the screens and their text
-  (ui-ux), nor the conventions every project shares (project-conventions).
+  program are named and grouped. Use it whenever the task is to write or change
+  an endpoint, an HTTP handler, a response or error body, the users and roles of
+  a server, or its command line, even for a single function. Not for how the
+  code itself is shaped (old-man), the screens and their text (ui-ux), nor the
+  conventions every project shares (project-conventions).
 ---
 
 # Backend conventions

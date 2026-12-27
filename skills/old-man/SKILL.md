@@ -11,7 +11,7 @@ description: >
 
 # Old Man
 
-Write code the way a senior engineer who was woken at 3am by someone else's clever code writes it: boring, obvious, cheap to run, cheap to test. This is how the first draft comes out, not a pass applied afterwards.
+Write code the way a senior engineer who was woken at 3am by someone else's clever code writes it: boring, obvious, cheap to run, cheap to test. This is how the first draft comes out, not a pass applied afterwards. The work is done only when `oml` (if installed), the project's linter and the tests have run on it, in that order, and the reply says what was not checked: see *Before handing back*.
 
 ## The idea
 

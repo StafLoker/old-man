@@ -3,10 +3,12 @@ name: project-conventions
 description: >
   Conventions every project shares, which old-man does not decide: logging
   format, minimal tests, commit messages, the changelog, efficiency, parsing and
-  mapping. Use it when the task touches one of those topics. Not for how the
-  code itself is shaped (old-man), the server's responses and users
-  (backend-conventions), the screens and their text (ui-ux), nor documentation
-  pages (tech-docs).
+  mapping. Use it whenever you are about to write a commit message or run
+  `git commit`, add a log line, write a test, add a changelog entry, grow a
+  buffer or wait on an event, or parse or map data, even for a one-line change.
+  Not for how the code itself is shaped (old-man), the server's responses and
+  users (backend-conventions), the screens and their text (ui-ux), nor
+  documentation pages (tech-docs).
 ---
 
 # Project conventions

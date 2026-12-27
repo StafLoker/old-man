@@ -4,7 +4,7 @@ description: >
   Writes, reviews, fixes and updates documentation for developers and
   operators: architecture, components, decision records (ADR), setup, build
   and test guides, deployment and operations, API, CLI and config reference,
-  glossary ("technical docs", "developer docs", "architecture docs"), both
+  glossary, how-to guides ("technical docs", "developer docs", "architecture docs"), both
   as docs inside a repository and as a standalone documentation site. Use it
   when asked to write or update technical docs, and after code changes that
   alter behaviour, interfaces, configuration or deployment. Not for the README
@@ -23,7 +23,7 @@ From repo and existing docs, before asking:
 
 - **Scope:** repo docs or docs site (*Two scopes*). Say which.
 - **System shape:** service, CLI, library, desktop/mobile app, monorepo. Decides pages: library has no deployment page, CLI no REST reference.
-- **Readers:** see *Readers*. Each page names its reader in the first sentence. Write for what the reader knows, not what the author knows: these may be the project's first technical docs.
+- **Readers:** see *Readers*. Each page names its reader in the first sentence. Write for what the reader knows, not what the author knows.
 - **Language, tone, generator, syntax, templates, glossary:** copy what exists. Project templates and the project's agent instructions (`AGENTS.md`) override this skill on syntax and vocabulary.
 - **Ground truth:** code, config, schemas, CI, existing docs. Read the code: guesses give docs wrong in ways the author cannot see. Mark unconfirmed facts `TODO(author): <what to confirm>` in place, so a search finds them.
 
@@ -39,7 +39,7 @@ Pick the mode (**Write**, **Fix**, **Update**), say which.
 | Operator | Linux, containers, networks; not the code | Exact commands, paths, expected output; cost of failure |
 | Decider | The goals | Conclusion first, then options and costs; no code |
 
-Test: someone with that profile, new to the system, follows the page alone. Nobody at hand: list what the page assumes; each must be defined, linked or a prerequisite.
+Test: someone with that profile, new to the system, follows the page alone.
 
 ## Page types (one per page)
 
@@ -48,7 +48,7 @@ Test: someone with that profile, new to the system, follows the page alone. Nobo
 | **Overview** | Understand | What, why, how parts relate, trade-offs, diagrams | Step lists, option tables |
 | **Design** | Understand how one part works inside | Diagram, then mechanism in pseudocode, limits | Setup steps, option tables |
 | **Tutorial** | Learn by doing | One safe path to a first result, output shown | Choices, theory |
-| **How-to** | Get a task done | Prerequisites, numbered steps, result, failure modes | Background (link it) |
+| **How-to** | Get a task done | Sections `Before you begin`, `Steps`, `Check`, `If it fails` | Background (link it) |
 | **Reference** | Look up a fact | Every item, same shape, types, units, defaults, constraints | Instructions, rationale (link it) |
 | **Decision record** | Know why it is so | Context, options, decision, consequences | Implementation detail |
 
@@ -80,7 +80,7 @@ A page for each item below the system has. Repo docs describe the component; a s
 - **Each choice with alternatives and a lasting cost:** decision record, one file, immutable once accepted.
 - **People outside the team install or call it:** quickstart.
 - **Readers meet symptoms:** troubleshooting, each symptom pointing to what owns the fix.
-- **Application stores data outside its own folder:** filesystem page: paths it manages (database, data files, config, logs, temp), who writes each, how long it lives, what an uninstall must clean.
+- **Application stores data outside its own folder:** filesystem page: the paths it manages (database, data files, config, logs, temp) as a tree (`├──`), one line each saying who writes it, how long it lives, what an uninstall must clean.
 - **Project writes logs:** logging page: format, levels, correlation. In a site, only when all components share one format.
 - **A site:** landing page and an index per area. Repo docs have no index: file names guide the reader; the README is not an index.
 
@@ -110,7 +110,6 @@ A page for each item below the system has. Repo docs describe the component; a s
 - Present tense, active voice, one idea per sentence. "You/we" only in tutorials; reference is impersonal.
 - First sentence of every page and section says what the thing is or does, and its scope.
 - One term per concept, from the glossary. Prose in the docs' language; English only for code, identifiers, protocols, product names, established terms.
-- Plain, direct, a colleague explaining. Define a term at first use, spell an acronym out once.
 - Cut filler, hedging, marketing words ("simply", "just", "easily"). Brevity: keep a sentence only if the reader needs it to act or understand.
 - Nobody reads docs whole: readers scan, find a section, leave. Each section stands alone, answer first, one idea per paragraph.
 - Constraints inline where an item is described. Examples minimal, realistic, runnable, with output. A mechanism is pseudocode in the docs' language: a source copy goes stale; real code only where its exact text is the contract (path, constant, schema, generated output).
@@ -119,7 +118,7 @@ A page for each item below the system has. Repo docs describe the component; a s
 - State prerequisites (versions, rights, earlier steps); never skip a step because it is obvious to the author. Say what the reader has at the end. Give the reason before a rule that looks arbitrary: unexplained rules get broken.
 - Procedures: numbered, one action per step, every command copy-pasteable (paths created before use, versions pinned, no secrets on the command line), expected output after a state-changing step.
 - Diagrams as code, one question each, first on the page, named in the caption. They do not replace the sentence stating the point.
-- Navigation: one line per link in an index; sidebar follows the reader's journey; headings are what a reader would search.
+- Headings are what a reader would search; an index has one line per link.
 
 ### Staleness resistance
 
@@ -129,7 +128,6 @@ Docs rot when they name things that change:
 - Link the source of truth for volatile values (schema, config sample, OpenAPI file), don't copy; pin versions, since "latest" changes under the reader; several supported versions, docs per version.
 - Say each fact once; link elsewhere.
 - End each page with `verified:` and the date only (`verified: 2026-12-15`): a commit hash is stale next day. Update mode starts from the oldest date.
-- A site page for a component says at the top that the detail lives in its repo.
 
 ## References
 
