@@ -4,7 +4,7 @@ argument-hint: <create|review|fix|update> [what or where]
 allowed-tools: Read, Glob, Grep, Write, Edit, Agent, Skill, Bash(git log:*), Bash(git diff:*), Bash(git tag:*), Bash(git status:*), Bash(git ls-files:*)
 ---
 
-Work on this software's end-user documentation with the `old-man:user-manual` skill. Load it first and follow it.
+Work on this software's end-user documentation with the skill in `skills/user-manual/SKILL.md`. Read it first and follow it.
 
 The first word of `$ARGUMENTS` picks the action; the rest is its target. No arguments: ask which action in one line and stop.
 
@@ -36,10 +36,10 @@ Skill mode **Fix**: report the findings, then repair them. Keep the facts as the
 
 ## update `[git ref]`
 
-Skill mode **Update** over `[git ref]..HEAD`. Default: from the latest tag. Run it per finished change or release, not per commit. Read a long range as in step 1 of `/old-man:changelog`. Only user-visible changes reach the docs.
+Skill mode **Update** over `[git ref]..HEAD`. Default: from the latest tag. Run it per finished change or release, not per commit. Read a long range as in step 1 of `commands/changelog.md`. Only user-visible changes reach the docs.
 
 ## Every action
 
 - A UI cannot be seen from code, and a wrong label sends the reader to a screen that does not exist: take labels from the source, the app or screenshots. Mark what you could not confirm `TODO(author): <what to confirm>`.
-- Developer and operator docs are another skill: say `/old-man:tech-docs` and stop. The README too: `/old-man:readme`.
+- Developer and operator docs are another skill: say that it is the playbook `commands/tech-docs.md` and stop. The README too: `commands/readme.md`.
 - Report the pages changed, added or removed, the user-visible changes with no page yet, and every `TODO(author)` item.

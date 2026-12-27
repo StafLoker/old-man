@@ -9,7 +9,7 @@ Add the release notes for version `$1` to `WHATS_NEW.md` at the repo root. Their
 ## 1. Find what changed
 
 - `CHANGELOG.md` has a section for `$1`: it holds the net change. Start from it and open git history only where a line is too vague to say what the user notices.
-- Otherwise find the range and read the log as step 1 of `/old-man:changelog` does.
+- Otherwise find the range and read the log as step 1 of `commands/changelog.md` does.
 
 ## 2. Match the existing file
 

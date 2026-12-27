@@ -4,7 +4,7 @@ argument-hint: <create|review|fix|update> [what or where]
 allowed-tools: Read, Glob, Grep, Write, Edit, Agent, Skill, Bash(git log:*), Bash(git diff:*), Bash(git tag:*), Bash(git status:*), Bash(git ls-files:*)
 ---
 
-Work on this project's documentation with the `old-man:tech-docs` skill. Load it first and follow it.
+Work on this project's documentation with the skill in `skills/tech-docs/SKILL.md`. Read it first and follow it.
 
 The first word of `$ARGUMENTS` picks the action; the rest is its target. No arguments: ask which action in one line and stop.
 
@@ -38,10 +38,10 @@ Skill mode **Fix**: report the findings, then repair them. Keep the facts as the
 
 ## update `[git ref]`
 
-Skill mode **Update** over `[git ref]..HEAD`. Default: from the oldest `verified:` date in the docs. Run it per finished change or release, not per commit. Read a long range as in step 1 of `/old-man:changelog`.
+Skill mode **Update** over `[git ref]..HEAD`. Default: from the oldest `verified:` date in the docs. Run it per finished change or release, not per commit. Read a long range as in step 1 of `commands/changelog.md`.
 
 ## Every action
 
-- End-user docs are another skill: say `/old-man:user-manual` and stop. The README too: `/old-man:readme`.
+- End-user docs are another skill: say that it is the playbook `commands/user-manual.md` and stop. The README too: `commands/readme.md`.
 - Mark what you could not confirm `TODO(author): <what to confirm>`. Pages end with `verified: <today, YYYY-MM-DD>`, the date only.
 - Report the pages changed, added or removed, and every `TODO(author)` item.
