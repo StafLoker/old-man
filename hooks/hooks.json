@@ -5,7 +5,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "printf 'OLD-MAN MODE ACTIVE. Before writing, generating or editing any source code in this session, load the old-man:old-man skill with the Skill tool and follow it. Applies to every code change, not only when asked for clean code.'",
+            "command": "printf 'OLD-MAN MODE ACTIVE (rules, part 1 of 2). Apply these rules to every line of source code you write or change in this session, in any language.\\n\\n'; awk -v part=1 'BEGIN{p=1} /^---$/ && f<2 {f++; next} f<2 {next} /^##/ && n>8500 && p==1 {p=2} {n+=length($0)+1} p==part' \"$CLAUDE_PLUGIN_ROOT/skills/old-man/SKILL.md\" \"$CLAUDE_PLUGIN_ROOT/skills/old-man/references/rules.md\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "printf 'OLD-MAN rules, part 2 of 2 (continues the part above).\\n\\n'; awk -v part=2 'BEGIN{p=1} /^---$/ && f<2 {f++; next} f<2 {next} /^##/ && n>8500 && p==1 {p=2} {n+=length($0)+1} p==part' \"$CLAUDE_PLUGIN_ROOT/skills/old-man/SKILL.md\" \"$CLAUDE_PLUGIN_ROOT/skills/old-man/references/rules.md\"",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "node -e \"/*'*/require(path.join(process.env.CLAUDE_PLUGIN_ROOT.split(path.win32.sep).join(path.posix.sep),process.argv[1]))/*'*/\" hooks/docs-rules.js",
             "timeout": 5
           }
         ]
@@ -21,7 +31,7 @@
           },
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/docs-prompt.sh",
+            "command": "node -e \"/*'*/require(path.join(process.env.CLAUDE_PLUGIN_ROOT.split(path.win32.sep).join(path.posix.sep),process.argv[1]))/*'*/\" hooks/docs-rules.js",
             "timeout": 5
           }
         ]
@@ -33,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/docs-edit.sh",
+            "command": "node -e \"/*'*/require(path.join(process.env.CLAUDE_PLUGIN_ROOT.split(path.win32.sep).join(path.posix.sep),process.argv[1]))/*'*/\" hooks/docs-rules.js",
             "timeout": 5
           }
         ]
