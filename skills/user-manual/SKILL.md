@@ -54,7 +54,7 @@ Pick the mode: **Write** (nothing exists), **Fix** (docs exist, quality issues),
 
 ## Mode: Update
 
-1. Take the change range: latest tag to `HEAD`, or a ref the user gives (`git log`, `git diff --stat`).
+1. Take the change set the docs must catch up with: the ref or branch the user gives, else the latest tag to `HEAD` (`git log`, `git diff --stat`). Run it once per finished change or release, not per commit: most commits change nothing the user sees.
 2. Turn code changes into **user-visible** changes (a new option, a renamed label, a removed feature, a changed default, a new requirement). Pure internals change no page.
 3. Find affected pages by searching the docs for the old labels, names and settings; edit only those.
 4. Add pages for new goals; delete or redirect pages for removed ones.
