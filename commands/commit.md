@@ -25,14 +25,7 @@ Read `git log --oneline -10`; copy the scope names it uses and how it refers to 
 
 ## 3. Write the message
 
-```
-<type>(<scope>): <short description>
-```
-
-- The type says what the change is (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `style`, `ci`).
-- The description is English, imperative, lowercase, no final period, at most 72 characters, and says what the change does, not which files it touches.
-- A body only when the diff does not explain itself: the behaviour that changed, the rule, the limit. If `$ARGUMENTS` gives the reason, it goes in the body.
-- **No line naming who or what wrote it:** no `Co-Authored-By`, no "generated with", no agent, model or LLM, even if your tool would add one. The commit is the author's, and the project history should read the same whoever typed it.
+Follow the format and the rules of the file you read: type and scope from the diff, a description that says what the change does, no line naming who or what wrote it. A body only when the diff does not explain itself; if `$ARGUMENTS` gives the reason, it goes in the body.
 
 ## 4. Commit
 
