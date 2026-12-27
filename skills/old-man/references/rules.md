@@ -134,9 +134,22 @@ Write one when:
 - the *why* is not visible: a workaround, a non-obvious constraint, a business rule the types do not express, a deliberate shortcut (`shortcut: <the limit>, <when to upgrade>`); or
 - the function is part of a **public library interface** whose header or signature is the only contract the caller sees. Use the language's standard doc (Doxygen for C/C++, docstrings for Python, JSDoc/TSDoc for frontend).
 
-A function doc has: what it does, in one line; each parameter's purpose, only when there are more than three; what it returns, only when the name does not say. No prose. When the head says it all, no doc.
+A function doc has: what it does, in one line; each parameter's purpose, only when there are more than three; what it returns, only when the name does not say. When the head says it all, no doc, and before writing one, try renaming. A parameter line is about purpose, not type: the signature has the type.
 
-Inside a body, comment only a decision the reader would have to reconstruct. Never restate the next line.
+```python
+def next_retry(attempt: int) -> float:       # no doc: the head says it all
+
+def merge(base, overlay, strategy, depth, on_conflict) -> dict:
+    """Merge two settings trees into a new one.
+
+    strategy: how a key present in both is resolved ("replace" or "join").
+    depth: levels to merge; deeper levels are taken from overlay.
+    on_conflict: called with the key when strategy cannot decide.
+    Returns the merged tree; neither input changes.
+    """
+```
+
+No story in a doc: no history, no "used when", no repeat of what the code below does. Inside a body, comment only a decision the reader would have to reconstruct; never restate the next line. A doc and its code change together: one that no longer matches is fixed or removed in the same commit.
 
 ## Beyond the written rules
 
