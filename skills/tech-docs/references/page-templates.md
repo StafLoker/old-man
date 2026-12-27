@@ -268,7 +268,7 @@ C:\Program Files\<Vendor>\<App>\
 
 ## Logging
 
-In a project that writes logs. It records this project's choices inside the general rules of `best-practices` (`references/logging.md`) without repeating them. A docs site holds it when all components share one format.
+In a project that writes logs. It records this project's choices inside the general rules of `project-conventions` (`references/logging.md`) without repeating them. A docs site holds it when all components share one format.
 
 ```
 # Logging

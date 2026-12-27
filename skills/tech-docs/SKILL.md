@@ -8,8 +8,7 @@ description: >
   as docs inside a repository and as a standalone documentation site. Use it
   when asked to write or update technical docs, and after code changes that
   alter behaviour, interfaces, configuration or deployment. Not for the README
-  (readme), end-user manuals (user-manual) or planning software that does not
-  exist yet (tech-plan).
+  (readme) nor end-user manuals (user-manual).
 ---
 
 # Technical Docs
