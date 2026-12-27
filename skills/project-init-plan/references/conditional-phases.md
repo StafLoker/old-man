@@ -19,7 +19,7 @@ Pick the subsection that applies.
 - Response envelope: success and error shapes, error codes, message localization if relevant.
 
 **CLI:**
-- Commands/subcommands as `<program> <group> <action>`, not `group-action` (`backend-conventions/references/cli.md`), flags/arguments.
+- Commands/subcommands as `<program> <group> <action>`, not `group-action` (`backend-conventions`, `references/cli.md`), flags/arguments.
 - Output formats (human, JSON, exit codes) and what each signals.
 - Precedence between config, flags and env vars.
 

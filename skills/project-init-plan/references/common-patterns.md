@@ -33,10 +33,10 @@ For anything user-facing and fallible (upload, generation, external API):
 
 ### Users and roles
 *(only if the product has accounts)*
-A closed hierarchy `root` (one), admins, users, each managing only the roles under it. Root is created once from the server's CLI, which prints a one-time link to set the password; no endpoint creates or recovers it. Rules: `backend-conventions/references/auth.md`. The plan states the roles and what each can manage in one place.
+A closed hierarchy `root` (one), admins, users, each managing only the roles under it. Root is created once from the server's CLI, which prints a one-time link to set the password; no endpoint creates or recovers it. Rules: `backend-conventions` (`references/auth.md`). The plan states the roles and what each can manage in one place.
 
 ### i18n, logging and tests
 Decide each at the start and write it in the plan.
-- **i18n:** none for a product that stays in one territory; one language behind a catalog from day one when other countries are expected. Rules: `ui-ux/references/i18n.md`.
-- **Logging:** the format and levels once, and whether there is a correlation field and for which unit of work (a run, a job, a request). Rules: `project-conventions/references/logging.md`; the project keeps its choices in its own logging page.
-- **Tests:** the minimum for a non-critical project is its own rules, security and each handled error, with few integration tests; a critical product (money, health, safety) states its own bar. Rules: `project-conventions/references/tests.md`.
+- **i18n:** none for a product that stays in one territory; one language behind a catalog from day one when other countries are expected. Rules: `ui-ux` (`references/i18n.md`).
+- **Logging:** the format and levels once, and whether there is a correlation field and for which unit of work (a run, a job, a request). Rules: `project-conventions` (`references/logging.md`); the project keeps its choices in its own logging page.
+- **Tests:** the minimum for a non-critical project is its own rules, security and each handled error, with few integration tests; a critical product (money, health, safety) states its own bar. Rules: `project-conventions` (`references/tests.md`).
