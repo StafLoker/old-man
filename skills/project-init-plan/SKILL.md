@@ -82,7 +82,7 @@ Save the document as `INIT_PLAN.md` at the root of the new repository (or where 
 ## Conventions
 
 - **Names:** code in English in the language's convention; UI labels in the UI's language; error codes `MODULE_NNN` (`AUTH_001`).
-- **The plan is temporary.** `INIT_PLAN.md` holds what to build until it is built; once implemented (the first release, normally 1.0.0), delete it. What stays is the technical docs, written from the code (`tech-docs`).
+- **The plan is temporary.** `INIT_PLAN.md` holds what to build until it is built; once it is implemented and the first release is out, delete it. What stays is the technical docs, written from the code (`tech-docs`).
 - **i18n,** when there is user text, is two questions: the UI language (which, switchable per user?) and the content language (one, or a translation per record?). They can differ; record the decision and its reason.
 
 ## Done when
