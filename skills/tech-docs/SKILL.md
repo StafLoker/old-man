@@ -1,203 +1,142 @@
 ---
 name: tech-docs
 description: >
-  Use this skill whenever the task is to write, review, fix or update documentation for DEVELOPERS and OPERATORS of a software project: README, architecture overview, component docs, design explanations, decision records (ADR), developer setup/build/test guides, deployment and operations guides, API/CLI/config reference, glossary, "docs técnicos", "documentación técnica", "arquitectura". Also use it when the user says "fix / improve / update the technical docs" or after code changes that alter behaviour, interfaces, configuration or deployment. Teaches how well-regarded hand-written technical docs are built: separate pages by reader need (learn, do, look up, understand), fixed skeletons per page type, short plain sentences, constraints inline, rationale kept apart, docs that resist going stale. Not for end-user manuals (use user-manual) or for planning a project that does not exist yet (use tech-plan).
+  Writes, reviews, fixes and updates documentation for developers and
+  operators: architecture, components, decision records (ADR), setup, build
+  and test guides, deployment and operations, API, CLI and config reference,
+  glossary ("technical docs", "developer docs", "architecture docs"), both
+  as docs inside a repository and as a standalone documentation site. Use it
+  when asked to write or update technical docs, and after code changes that
+  alter behaviour, interfaces, configuration or deployment. Not for the README
+  (readme), end-user manuals (user-manual) or planning software that does not
+  exist yet (tech-plan).
 ---
 
-# Technical Docs Skill
+# Technical Docs
 
-Write, fix and update documentation that lets another engineer understand,
-run, change and operate a system without asking its author.
+Docs that let another engineer understand, run, change and operate a system without asking its author.
 
-Core idea: **a reader arrives with one need.** Learn the system, do a task,
-look up a fact, or understand why. A page serves one need. Mixed pages serve
-none well.
+**Reader arrives with one need:** learn the system, do a task, look up a fact, or understand why. One page, one need: a mixed page serves none.
 
----
+## Step 0: Establish context
 
-## Step 0 — Establish context (always first)
+From repo and existing docs, before asking:
 
-From the repo and existing docs, before asking anything:
+- **Scope:** repo docs or docs site (*Two scopes*). Say which.
+- **System shape:** service, CLI, library, desktop/mobile app, monorepo. Decides pages: library has no deployment page, CLI no REST reference.
+- **Readers:** see *Readers*. Each page names its reader in the first sentence. Write for what the reader knows, not what the author knows: these may be the project's first technical docs.
+- **Language, tone, generator, syntax, templates, glossary:** copy what exists. Project templates and the project's agent instructions (`AGENTS.md`) override this skill on syntax and vocabulary.
+- **Ground truth:** code, config, schemas, CI, existing docs. Read the code: guesses give docs wrong in ways the author cannot see. Mark unconfirmed facts `TODO(author): <what to confirm>` in place, so a search finds them.
 
-- **System shape**: service, CLI, library, desktop/mobile app, monorepo of
-  several components. Decides which page types apply. A library has no
-  deployment page; a CLI has no REST reference.
-- **Readers**: contributors, integrators calling the API, operators running
-  it. Name them; each page names its reader in the first sentence.
-- **Language, tone, site generator, component syntax, templates, glossary**:
-  copy what exists. Project templates and memory notes override this skill
-  on syntax and vocabulary.
-- **Ground truth**: code, config files, schemas, CI, existing docs. Docs
-  state what the system does, so read the code; never write from a name or
-  a guess. Anything you could not confirm is marked `UNVERIFIED`.
+Pick the mode (**Write**, **Fix**, **Update**), say which.
 
-Pick the mode: **Write**, **Fix** or **Update**. Say which.
+## Readers
 
----
+| Reader | Already knows | Write for them |
+| --- | --- | --- |
+| New joiner | Language and tools, not this system | Define each system term at first use; say why; one path |
+| Contributor | The stack | Layers, rules, pseudocode for mechanisms |
+| Integrator | Own stack, HTTP, JSON; nothing inside | Task first; runnable examples with output; no internals |
+| Operator | Linux, containers, networks; not the code | Exact commands, paths, expected output; cost of failure |
+| Decider | The goals | Conclusion first, then options and costs; no code |
+
+Test: someone with that profile, new to the system, follows the page alone. Nobody at hand: list what the page assumes; each must be defined, linked or a prerequisite.
 
 ## Page types (one per page)
 
-| Type                       | Reader's need     | Voice                     | Contains                                                 | Never contains                       |
-| -------------------------- | ----------------- | ------------------------- | -------------------------------------------------------- | ------------------------------------ |
-| **Overview / explanation** | Understand        | Impersonal, present tense | What, why, how parts relate, trade-offs, diagrams        | Step lists, exhaustive option tables |
-| **Tutorial**               | Learn by doing    | "We"/"you", guided        | One safe path to a first result, with output shown       | Choices, theory, alternatives        |
-| **How-to**                 | Get a task done   | Imperative                | Prerequisites, numbered steps, result, failure modes     | Background explanation (link it)     |
-| **Reference**              | Look up a fact    | Impersonal, terse         | Every item, same shape, types/units/defaults/constraints | Instructions, rationale (link it)    |
-| **Decision record**        | Know why it is so | Impersonal, past/present  | Context, options, decision, consequences                 | Implementation detail                |
+| Type | Reader's need | Contains | Leave out |
+| --- | --- | --- | --- |
+| **Overview** | Understand | What, why, how parts relate, trade-offs, diagrams | Step lists, option tables |
+| **Design** | Understand how one part works inside | Diagram, then mechanism in pseudocode, limits | Setup steps, option tables |
+| **Tutorial** | Learn by doing | One safe path to a first result, output shown | Choices, theory |
+| **How-to** | Get a task done | Prerequisites, numbered steps, result, failure modes | Background (link it) |
+| **Reference** | Look up a fact | Every item, same shape, types, units, defaults, constraints | Instructions, rationale (link it) |
+| **Decision record** | Know why it is so | Context, options, decision, consequences | Implementation detail |
 
-Test a paragraph: is it about doing or knowing, learning or working? If the
-answer is unclear it belongs on two pages. Move the stray part and link.
+A paragraph mixing doing and knowing goes on two pages: move the stray part, link.
 
----
+## Two scopes
 
-## Doc set (adapt to the system shape)
+| | Repo docs | Docs site |
+| --- | --- | --- |
+| Lives | In the code repository | In its own repository |
+| Documents | One application or component | A system of several components or repositories, for engineers, operators and new joiners |
+| Changes with | The code, same pull request | A release, or a change across repositories |
+| A component's detail | Written here: source of truth | Summary and link to the repo docs |
+| Navigation | Flat folder: file names say what each page is | Sidebar by area, an index page per area |
 
-1. **README** — what it is, who it is for, 60-second start, links.
-2. **Architecture overview** — see `references/page-templates.md`
-   (context, building blocks, runtime flow, deployment, cross-cutting
-   concerns, risks).
-3. **Component pages** — one per component, same skeleton every time.
-4. **How-tos** — set up the dev environment, build, run, test, debug,
-   release, deploy, upgrade, back up, recover.
-5. **Reference** — configuration, CLI, API, errors, data formats, ports,
-   environment variables.
-6. **Decision records** — one file per significant decision, immutable once
-   accepted.
-7. **Glossary** — one term per concept, used everywhere.
+A fact lives in the narrowest place that owns it. The site links to repo pages, never copies them: a copy goes stale first.
 
-Only create what the system needs. Missing-by-design is stated in one line,
-not left as a gap.
+A repository with no application code is a site; otherwise repo docs. Ask when unclear.
 
----
+## Choose the pages
+
+A page for each item below the system has. Repo docs describe the component; a site the system, linking to the component page that owns the detail. Nothing to document, no page: say "missing by design" in one line.
+
+- **Always:** a glossary, first: the words every other page uses, one term per concept; a repo links to the site's. And an architecture overview: what the system is, its parts, how they connect.
+- **Each part a reader must tell apart:** component page.
+- **Each mechanism worth understanding** (flow, algorithm, protocol): design page.
+- **Each task with steps** (set up, build, test, deploy, upgrade, recover): how-to.
+- **Each thing to look up** (configuration, command line, API, errors, formats): reference. An API starts with an overview page (base URL, authentication, errors, limits, versions); generate entries from the specification when a tool exists.
+- **Each choice with alternatives and a lasting cost:** decision record, one file, immutable once accepted.
+- **People outside the team install or call it:** quickstart.
+- **Readers meet symptoms:** troubleshooting, each symptom pointing to what owns the fix.
+- **Application stores data outside its own folder:** filesystem page: paths it manages (database, data files, config, logs, temp), who writes each, how long it lives, what an uninstall must clean.
+- **Project writes logs:** logging page: format, levels, correlation. In a site, only when all components share one format.
+- **A site:** landing page and an index per area. Repo docs have no index: file names guide the reader; the README is not an index.
 
 ## Mode: Write
 
-1. Read the code. List components, interfaces, configuration, runtime flow,
-   deployment, external dependencies.
-2. Choose pages from the doc set; assign each one reader and one type.
-3. Write from the skeletons in `references/page-templates.md`.
-4. Run the checks in `references/checks.md`.
-5. **Execute every how-to** (or have the user run it) on a clean checkout
-   or machine. A guide never run is a guess. Say which ones you did not
-   execute.
+1. Read the code: components, interfaces, configuration, flow, deployment.
+2. Choose scope, then pages; one reader and one type each. Write to that reader.
+3. Write from `references/page-templates.md`, then run `references/checks.md`.
+4. Run the how-tos on a clean checkout or machine when you can: a guide never run is a guess. Say which were not run.
 
 ## Mode: Fix
 
-1. Run the checks; report findings first, grouped by level, each with what
-   the reader suffers.
-2. Fix: split mixed pages by type, shorten sentences, replace
-   volatile identifiers with behaviour, add missing skeleton sections,
-   unify terms, repair links.
-3. **Never change facts.** If a fix needs knowledge you lack, leave
-   `TODO(author): …` and list it. When docs and code disagree, report both
-   and say which you believe and why; do not silently pick one.
-4. Contradictions between pages (counts, names, paths, status codes) go in
-   the report.
+1. Run the checks; report findings first, by level, each with what the reader suffers.
+2. Repair them. Keep the facts: the author knows them. Leave `TODO(author): …` where knowledge is missing. When docs and code disagree, report both, say which you believe and why.
+3. Report contradictions between pages (counts, names, paths, status codes).
 
 ## Mode: Update
 
-1. Take the change range: latest tag to `HEAD`, or a ref the user gives.
-2. Turn the diff into **documentation-relevant changes**: new/removed/renamed
-   component, interface, option, default, error, dependency, port, build
-   step, deployment requirement. Pure refactors change no page.
-3. Find affected pages through the `covers:` line of each page (see
-   Staleness), then by searching docs for the old names. Edit only those.
-4. Add pages for new components; mark pages of removed ones. A changed
-   decision gets a _new_ record that supersedes the old one, never an edit.
-5. Update the page's "verified" marker. Report: pages changed, added,
-   removed, changes with no page home, `UNVERIFIED` items.
-
----
+1. Take the change set the docs must catch up with: ref or branch the user gives, else commits since the oldest `verified:` date (`git log --since`); for a site, commits of each repository it documents.
+2. Keep **documentation-relevant** changes: new, removed or renamed component, interface, option, default, error, dependency, port, build step or deployment requirement. Pure refactors change no page.
+3. Find affected pages: search the docs for old names, then by the components each page describes. Edit only those.
+4. Add pages for new components; mark those of removed ones. A changed decision gets a *new* record superseding the old: an accepted decision is history.
+5. Update `verified`. Report pages changed, added, removed, changes with no page home, `TODO(author)` items.
 
 ## Writing rules
 
-### Language
-
-- Present tense, active voice, plain declaratives.
-- One idea per sentence; no chains of asides. A sentence the reader must
-  read twice gets split.
-- The **first sentence** of every page and section says what the thing is or
-  does and its scope, in its own terms.
-- One term per concept, from the glossary. No synonyms for variety. Prose
-  in the doc language; keep English only for code, identifiers, protocol and
-  product names, and established terms without a natural translation.
-- "You/we" only in tutorials. Reference is impersonal.
-- Cut filler, hedging, and marketing words. No "simply", "just", "easily".
-
-### Facts
-
-- Constraints inline where the item is described: type, unit, default,
-  required or optional, allowed values, since-version, error on violation.
-- Examples are minimal, realistic and runnable; show the output.
-- State limits and security properties, including what is _not_ protected.
-  Silence is not documentation.
-- Rationale ("why") lives in a labelled section or decision record, linked
-  from the place it matters.
-
-### Procedures (how-to, tutorial)
-
-- Numbered, imperative, one action per step. Prerequisites first. Split by
-  sub-goal when the reader could lose their place.
-- Every command is copy-pasteable: paths created before use, versions
-  pinned, no secrets on the command line, working directory stated.
-- After a step that changes state, show the expected output or check.
-- Failure modes after the steps: symptom, cause, fix, cost of the fix.
-
-### Diagrams
-
-- Diagrams as code (Mermaid/PlantUML), versioned with the docs.
-- One diagram, one question (context, structure, flow, deployment). Name the
-  question in the caption. Split when it gets hard to follow.
-- A diagram never replaces the sentence that states the point.
+- Present tense, active voice, one idea per sentence. "You/we" only in tutorials; reference is impersonal.
+- First sentence of every page and section says what the thing is or does, and its scope.
+- One term per concept, from the glossary. Prose in the docs' language; English only for code, identifiers, protocols, product names, established terms.
+- Plain, direct, a colleague explaining. Define a term at first use, spell an acronym out once.
+- Cut filler, hedging, marketing words ("simply", "just", "easily"). Brevity: keep a sentence only if the reader needs it to act or understand.
+- Nobody reads docs whole: readers scan, find a section, leave. Each section stands alone, answer first, one idea per paragraph.
+- Constraints inline where an item is described. Examples minimal, realistic, runnable, with output. A mechanism is pseudocode in the docs' language: a source copy goes stale; real code only where its exact text is the contract (path, constant, schema, generated output).
+- State limits and security properties, including what is *not* protected: silence is no documentation.
+- Rationale lives in a labelled section or decision record, linked from where it matters.
+- State prerequisites (versions, rights, earlier steps); never skip a step because it is obvious to the author. Say what the reader has at the end. Give the reason before a rule that looks arbitrary: unexplained rules get broken.
+- Procedures: numbered, one action per step, every command copy-pasteable (paths created before use, versions pinned, no secrets on the command line), expected output after a state-changing step.
+- Diagrams as code, one question each, first on the page, named in the caption. They do not replace the sentence stating the point.
+- Navigation: one line per link in an index; sidebar follows the reader's journey; headings are what a reader would search.
 
 ### Staleness resistance
 
-Docs rot when they name things that change. So:
+Docs rot when they name things that change:
 
-- Describe **behaviour and responsibilities**, not file names, function
-  names or constants. Folder trees show layers and domains only.
-- Link to the source of truth for volatile values (schema, config sample,
-  OpenAPI file, lockfile) instead of copying them. Generate reference from
-  source when a tool exists.
-- Pin versions; never "latest".
-- Each page ends with a `covers:` line listing the **directories or
-  modules** it describes, and a `verified:` line with date or commit. Update
-  mode uses these to find pages; humans use them to judge trust.
-- Say each fact once; link to it elsewhere.
-- If a component's detailed docs live in its own repo, say so at the top of
-  the page.
+- Describe behaviour and responsibilities; name a function or constant only where a design page mirrors it.
+- Link the source of truth for volatile values (schema, config sample, OpenAPI file), don't copy; pin versions, since "latest" changes under the reader; several supported versions, docs per version.
+- Say each fact once; link elsewhere.
+- End each page with `verified:` and the date only (`verified: 2026-12-15`): a commit hash is stale next day. Update mode starts from the oldest date.
+- A site page for a component says at the top that the detail lives in its repo.
 
-### Navigation
+## References
 
-- Index pages give one line per link.
-- Each page lists what comes next and what it assumes.
-- Sidebar order follows the reader's journey: overview → set up → tasks →
-  reference → decisions.
-- Headings are phrases a reader would search for.
+- `references/page-templates.md`: skeletons per page type (architecture, component in repo and site, section index, quickstart, how-to, design, reference entry, API overview, troubleshooting, decision record, glossary, filesystem, logging). Read when writing a page.
+- `references/checks.md`: checks by severity. Read in Fix mode and before finishing.
 
----
+## Done when
 
-## Reference material
-
-- **`references/page-templates.md`** — skeletons: README, architecture
-  overview, component page, how-to, reference entry, decision record,
-  glossary. Read when writing or restructuring a page.
-- **`references/checks.md`** — checks by severity: wrong or harmful, cannot
-  use, will go stale or hard to read. Read in Fix mode and before finalising
-  any mode.
-
----
-
-## Quality checklist (before finalising)
-
-- [ ] Mode stated; system shape, readers, conventions established
-- [ ] Every page has one reader and one type; first sentence says what/why
-- [ ] No level 1 finding left open
-- [ ] Facts verified against code/config; the rest marked `UNVERIFIED`
-- [ ] How-tos executed, or reported as not executed
-- [ ] Constraints inline in reference; rationale linked, not mixed in
-- [ ] No file names or volatile constants in explanation prose
-- [ ] `covers:` and `verified:` present on every page
-- [ ] One term per concept; glossary current
-- [ ] Contradictions between pages and with code reported
-- [ ] Links and anchors resolve
+No level 1 finding open, every unknown a `TODO(author)`, report says which how-tos were not run.
