@@ -1,8 +1,13 @@
 {
   "name": "old-man",
-  "description": "Agent skills for disciplined, no-nonsense software engineering: code discipline (old-man), collaborative technical planning (tech-plan), and documentation writing (user-manual, tech-docs).",
-  "version": "2026.12.2",
+  "description": "Disciplined, no-nonsense software engineering for coding agents: code discipline with a style linter (old-man), conventions by topic for projects and servers, UI/UX patterns, notebooks, project planning, and READMEs and documentation. Commands for review, fix, commit, repository setup, changelog and release notes.",
+  "version": "2026.12.27",
   "author": {
-    "name": "StafLoker"
-  }
+    "name": "StafLoker",
+    "url": "https://stafloker.name"
+  },
+  "homepage": "https://github.com/StafLoker/old-man",
+  "repository": "https://github.com/StafLoker/old-man",
+  "license": "Apache-2.0",
+  "keywords": ["code-style", "linter", "conventions", "documentation", "notebooks", "planning", "commits"]
 }
