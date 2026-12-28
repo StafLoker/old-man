@@ -112,10 +112,7 @@ Update later with `git pull`.
 
 ```bash
 cd lint && cargo test --release     # tests of the linter's checks
-MODEL=haiku evals/cases.sh [case ...]   # what a model does with each skill and command
 ```
-
-`evals/` runs each case in a throwaway directory and keeps the answer, the tools called, the files left and a PASS or FAIL with the reason, under `evals/out/<model>/<case>/` (not committed). `PLUGIN=off` runs a case without the plugin, to compare; it is only meaningful for the `old-man-*` cases that write code. The runs spend tokens.
 
 # License
 

@@ -50,7 +50,6 @@ cargo test --release --manifest-path lint/Cargo.toml                            
 ast-grep test --config lint/tests/config/sgconfig.yml --skip-snapshot-tests         # tests of the style rules
 oml .                                                                                # the repository against its own rules
 pre-commit run --all-files                                                           # fmt, clippy, tests, rules, self-lint
-MODEL=haiku evals/cases.sh [case ...]                                                # what a model does with each skill and command; spends tokens
 ```
 
 ## Before you finish
@@ -68,7 +67,6 @@ MODEL=haiku evals/cases.sh [case ...]                                           
 | `commands/` | Playbooks, one file each. They refer to skills by path |
 | `hooks/` | `hooks.json` and `docs-rules.js`, for Claude Code only |
 | `lint/` | The `oml` crate with its own `CHANGELOG.md`, tests and releases |
-| `evals/` | Cases that run a model; `evals/out/` is not committed |
 | `refs/` | Other projects kept for reading; ignored by git, do not edit |
 
 ## Non-obvious decisions
