@@ -15,7 +15,7 @@ The cell sequence of a complete model-development notebook. Replace the placehol
 [md]   # 1. Setup
        ## 1.1 Imports
 [code] # !pip install -q <libraries>
-       imports, grouped: standard library, third party, the project's own (tools/)
+       imports, grouped: standard library, third party
 
 [md]   ## 1.2 Configuration
        What each group of values means, in one line each.

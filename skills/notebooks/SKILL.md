@@ -18,6 +18,15 @@ The rules hold for any kernel (Python, R, Julia, ...). The examples and the tool
 
 Code only is a script with extra steps; prose only is a document. Write both in about equal measure: roughly one text cell per code cell.
 
+## It stands on its own
+
+The reader has only the notebook, not the application that will use its result.
+
+- **No reference to the application's code** (file, function, path): write the rule, format or algorithm itself.
+- **No local imports:** code comes from a package or a cell.
+- **The project is named once,** in the header, with a link.
+- **Data and weights are downloaded,** pinned to a version.
+
 ## Start from the question
 
 The first cells say what the notebook answers: the problem, why it matters, and the question ("which of these two models detects occupied spaces better?"). With a question the conclusion can be right or wrong; without one the notebook collects output.
@@ -28,7 +37,7 @@ An experiment that changes one thing is its own notebook with the same skeleton,
 
 After the title and the problem, the first code cells are the imports and the configuration. Nothing is imported or configured later, so a reader sees every input of the notebook in one place and changing a value needs no search.
 
-- **One imports cell**, grouped: standard library, third party, project modules. A commented install line (Python: `# !pip install -q ...`) goes above it.
+- **One imports cell**, grouped: standard library, third party. A commented install line (Python: `# !pip install -q ...`) goes above it.
 - **One `CONFIG` cell** holds every value the notebook depends on: model, dataset, paths, sizes, hyperparameters, thresholds, seed. A comment per key. The same cell detects where it runs (Colab, Kaggle, local) and sets the paths.
 - A stage reads its values from `CONFIG` and explains them in text; it does not define them.
 
@@ -84,7 +93,7 @@ The notebook talks like a teacher working beside the reader.
 
 - **Short, single-purpose:** one step, one cell, so the output beside it belongs to that step. Past about 60 lines it is two cells or a function.
 - **Helpers are defined where first needed**, in their own cell, with a one-line docstring.
-- **Reusable code leaves the notebook:** what several notebooks share (preprocessing, augmentation, the dataset reader) lives in a `tools/` module, imported at the top with a line saying what it does. Code that *is* the idea (a model, a callback, a loss) stays where it can be read.
+- **Code stays in the notebook,** also when another notebook has the same (a spelling rule, a dataset reader): a copy that can be read beats an import the reader does not have. Move it to a shared module only when the user asks.
 - **Download only if missing,** and print "already downloaded, skipped", so a rerun does not repeat work.
 - **Check the data right after loading:** shapes, counts, a sample, so a wrong path fails in the loading cell and not three cells later.
 - **One structure for a run's products** (`results/<model>`: weights, metrics, plots), the same for every model, so the conclusion can compare them.
@@ -101,4 +110,5 @@ Write it with a library, not by editing the JSON. In Python that is `nbformat` (
 
 - It runs from the top in a clean kernel (`jupyter nbconvert --to notebook --execute`) and the saved file shows its outputs, so it reads without running. A training of hours is not run by the agent: say so and what the reader should expect.
 - Imports and `CONFIG` are only at the top, and no output is stale: no saved traceback, giant dump or secret.
+- Read as someone without the repository: every term, rule and format is explained in the notebook.
 - The file validates (Python: `nbformat.validate`), and the conclusion answers the opening question.

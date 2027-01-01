@@ -16,6 +16,7 @@ and the plugin's releases are tagged by date, `v<year>.<month>.<day>`.
 ### Changed
 
 - The commit rules and `/old-man:commit` give a commit for an issue its number as the scope.
+- `notebooks` writes notebooks that stand on their own: no reference to the application's code, no import of local modules, and shared code stays in each notebook.
 - `/old-man:review` also reviews against the other code skills the change touches, not only `old-man` (#7).
 
 ### Fixed
