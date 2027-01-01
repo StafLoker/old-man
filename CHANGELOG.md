@@ -11,6 +11,10 @@ and the plugin's releases are tagged by date, `v<year>.<month>.<day>`.
 
 - **`/old-man:tests`** creates, reviews, updates or deletes tests with the test rules of `project-conventions` (#14).
 
+### Changed
+
+- `/old-man:review` also reviews against the other code skills the change touches, not only `old-man` (#7).
+
 ## [2026.12.27] - 2026-12-27
 
 ### Added

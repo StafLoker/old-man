@@ -4,12 +4,22 @@ argument-hint: [path | git ref]
 allowed-tools: Read, Glob, Grep, Bash(git diff:*), Bash(git status:*), Bash(git ls-files:*), Bash(oml:*)
 ---
 
-Review code against the `old-man` skill: the style linter first, then the change itself and what a linter cannot see. Order of weight: correct, safe, tested, then the old-man rules. Report only; change nothing.
+Review code against the `old-man` skill and the other code skills the change touches: the style linter first, then the change itself and what a linter cannot see. Order of weight: correct, safe, tested, then the rules of the skills. Report only; change nothing.
 
 ## 1. Pick the target and read around it
 
 - `$ARGUMENTS` is a path: those files. A git ref: `git diff <ref>`. Empty: the uncommitted changes (`git diff HEAD` plus untracked files from `git status --short`), or the last commit if there are none. Nothing to review: say so and stop.
 - Read the diff, then the code it touches: the callers of every changed function, what it calls, its tests. A changed signature, return value or behaviour can break a file the diff does not show: grep every caller.
+
+Load the other code skills the change touches and review against them too; `old-man` alone misses their rules. Documentation is out of scope: its skills have their own review (`commands/tech-docs.md`, `commands/user-manual.md`). Read the `SKILL.md`, then only the `references/` files that match the diff:
+
+| The diff touches | Skill |
+| --- | --- |
+| Logging, tests, parsing or mapping, buffers, waits | `project-conventions` |
+| Endpoints, response or error bodies, users and roles, command line | `backend-conventions` |
+| Screens, navigation, interface text, i18n | `ui-ux` |
+
+A skill that is not installed: say so under `Not checked`.
 
 ## 2. Run the linter
 
@@ -28,6 +38,8 @@ Each line is `path:line: check: message`; these findings are certain, report eac
 3. **Missing test:** new logic that decides something (a branch, a parser, money, security, a bug fix) with no test that fails when it breaks. One good test, not coverage.
 4. **Old-man rules** (`skills/old-man/SKILL.md`, `references/rules.md`, the language's reference): data model allowing invalid states; a `return` per check on one value; one generic error where callers must tell kinds apart; a failure that kills the program instead of being handled; a retry with no end; a resource with no single release point; a public surface larger than its use; an interface with one implementation, a wrapper for one caller, a knob that never varies; a comment repeating the next line; a new dependency for a few lines; something the codebase or standard library already does (name it).
 
+5. **Rules of the other skills you loaded:** a finding names the skill's rule it breaks.
+
 ## 4. Check before you report
 
 - Every finding has a concrete case: this input or situation leads to this wrong result. No case, no finding.
@@ -40,7 +52,7 @@ Each line is `path:line: check: message`; these findings are certain, report eac
 Findings numbered across groups, so the user can say "fix 2 and 5". Skip empty groups.
 
 - **Must fix:** bug, security, data loss.
-- **Should fix:** risky logic without a test, old-man rule broken, code that should not exist.
+- **Should fix:** risky logic without a test, a skill rule broken, code that should not exist.
 - **Nice to have:** shorter or cheaper forms.
 
 ```
