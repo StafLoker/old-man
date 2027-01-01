@@ -15,6 +15,7 @@ and the plugin's releases are tagged by date, `v<year>.<month>.<day>`.
 
 ### Changed
 
+- The commit rules and `/old-man:commit` give a commit for an issue its number as the scope.
 - `/old-man:review` also reviews against the other code skills the change touches, not only `old-man` (#7).
 
 ### Fixed

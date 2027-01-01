@@ -21,7 +21,7 @@ If the staged changes mix two unrelated things (a feature and a fix, a refactor 
 
 ## 2. Match the project
 
-Read `git log --oneline -10`; copy the scope names it uses and how it refers to issues. If the history is not Conventional Commits, still write this format: it is the rule across projects.
+Read `git log --oneline -10`; copy the scope names it uses. A change for an issue takes its number as the scope: take it from `$ARGUMENTS` or the branch name, and ask when the change is for an issue whose number you do not know. If the history is not Conventional Commits, still write this format: it is the rule across projects.
 
 ## 3. Write the message
 
