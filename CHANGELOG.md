@@ -16,6 +16,7 @@ and the plugin's releases are tagged by date, `v<year>.<month>.<day>`.
 ### Changed
 
 - The commit rules and `/old-man:commit` give a commit for an issue its number as the scope.
+- The commands `/old-man:tech-docs`, `/old-man:user-manual` and `/old-man:readme` are now `/old-man:docs`, `/old-man:manual` and `/old-man:write-readme`, and only you can run them: under the name of their skill they hid it from the agent.
 - `notebooks` writes notebooks that stand on their own: no reference to the application's code, no import of local modules, and shared code stays in each notebook.
 - `/old-man:review` also reviews against the other code skills the change touches, not only `old-man` (#7).
 

@@ -51,9 +51,9 @@ Step-by-step playbooks in [`commands/`](commands/). Claude Code runs them as sla
 | `/old-man:commit [reason]` | Commits what is staged with a Conventional Commits message written from the diff, with no mention of an agent |
 | `/old-man:prompt <rough prompt>` | Rewrites a rough prompt into a clear one, using the repository's `AGENTS.md`, `CONTRIBUTING.md` and `README.md`. Does not run it |
 | `/old-man:init [kit]` | Sets up the repository with the base-repository kit (git and editor config, pre-commit, CI, issue templates, agent and project documents), or updates one that already has some of it |
-| `/old-man:readme [update] [dir]` | Writes or updates the project README with the `readme` skill |
-| `/old-man:tech-docs <create\|review\|fix\|update> [target]` | Developer and operator docs with the `tech-docs` skill |
-| `/old-man:user-manual <create\|review\|fix\|update> [target]` | End-user documentation with the `user-manual` skill |
+| `/old-man:write-readme [update] [dir]` | Writes or updates the project README with the `readme` skill |
+| `/old-man:docs <create\|review\|fix\|update> [target]` | Developer and operator docs with the `tech-docs` skill |
+| `/old-man:manual <create\|review\|fix\|update> [target]` | End-user documentation with the `user-manual` skill |
 | `/old-man:notebook <create\|update> [target]` | Writes or updates a Jupyter notebook with the `notebooks` skill |
 | `/old-man:changelog <version> [since-ref]` | Writes the `CHANGELOG.md` entry for a version from the git history since the last tag |
 | `/old-man:whats-new <version> [since-ref]` | Writes the `WHATS_NEW.md` section for the people who use the software, from the changelog or the git history |

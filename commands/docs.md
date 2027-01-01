@@ -1,6 +1,7 @@
 ---
 description: Write, review, fix or update developer and operator docs with the tech-docs skill
 argument-hint: <create|review|fix|update> [what or where]
+disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Agent, Skill, Bash(git log:*), Bash(git diff:*), Bash(git tag:*), Bash(git status:*), Bash(git ls-files:*)
 ---
 
@@ -42,6 +43,6 @@ Skill mode **Update** over `[git ref]..HEAD`. Default: from the oldest `verified
 
 ## Every action
 
-- End-user docs are another skill: say that it is the playbook `commands/user-manual.md` and stop. The README too: `commands/readme.md`.
+- End-user docs are another skill: say that it is the playbook `commands/manual.md` and stop. The README too: `commands/write-readme.md`.
 - Mark what you could not confirm `TODO(author): <what to confirm>`. Pages end with `verified: <today, YYYY-MM-DD>`, the date only.
 - Report the pages changed, added or removed, and every `TODO(author)` item.

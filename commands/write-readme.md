@@ -1,6 +1,7 @@
 ---
 description: Write or update the project README with the readme skill
 argument-hint: [update] [directory]
+disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Skill, Bash(git log:*), Bash(git remote:*), Bash(git ls-files:*)
 ---
 

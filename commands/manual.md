@@ -1,6 +1,7 @@
 ---
 description: Write, review, fix or update end-user documentation with the user-manual skill
 argument-hint: <create|review|fix|update> [what or where]
+disable-model-invocation: true
 allowed-tools: Read, Glob, Grep, Write, Edit, Agent, Skill, Bash(git log:*), Bash(git diff:*), Bash(git tag:*), Bash(git status:*), Bash(git ls-files:*)
 ---
 
@@ -41,5 +42,5 @@ Skill mode **Update** over `[git ref]..HEAD`. Default: from the latest tag. Run 
 ## Every action
 
 - A UI cannot be seen from code, and a wrong label sends the reader to a screen that does not exist: take labels from the source, the app or screenshots. Mark what you could not confirm `TODO(author): <what to confirm>`.
-- Developer and operator docs are another skill: say that it is the playbook `commands/tech-docs.md` and stop. The README too: `commands/readme.md`.
+- Developer and operator docs are another skill: say that it is the playbook `commands/docs.md` and stop. The README too: `commands/write-readme.md`.
 - Report the pages changed, added or removed, the user-visible changes with no page yet, and every `TODO(author)` item.

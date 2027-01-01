@@ -11,7 +11,7 @@ Review code against the `old-man` skill and the other code skills the change tou
 - `$ARGUMENTS` is a path: those files. A git ref: `git diff <ref>`. Empty: the uncommitted changes (`git diff HEAD` plus untracked files from `git status --short`), or the last commit if there are none. Nothing to review: say so and stop.
 - Read the diff, then the code it touches: the callers of every changed function, what it calls, its tests. A changed signature, return value or behaviour can break a file the diff does not show: grep every caller.
 
-Load the other code skills the change touches and review against them too; `old-man` alone misses their rules. Documentation is out of scope: its skills have their own review (`commands/tech-docs.md`, `commands/user-manual.md`). Read the `SKILL.md`, then only the `references/` files that match the diff:
+Load the other code skills the change touches and review against them too; `old-man` alone misses their rules. Documentation is out of scope: its skills have their own review (`commands/docs.md`, `commands/manual.md`). Read the `SKILL.md`, then only the `references/` files that match the diff:
 
 | The diff touches | Skill |
 | --- | --- |

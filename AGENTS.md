@@ -40,9 +40,9 @@ The files in `commands/` are step-by-step tasks: read the file and follow it, wi
 | Add release notes for the people who use the software | `commands/whats-new.md` |
 | Rewrite a rough prompt into a clear one | `commands/prompt.md` |
 | Set up a repository with the base-repository kit, or update it | `commands/init.md` |
-| Write or update the README | `commands/readme.md` |
-| Write or update the technical docs | `commands/tech-docs.md` |
-| Write or update the user manual | `commands/user-manual.md` |
+| Write or update the README | `commands/write-readme.md` |
+| Write or update the technical docs | `commands/docs.md` |
+| Write or update the user manual | `commands/manual.md` |
 | Write or update a Jupyter notebook | `commands/notebook.md` |
 
 ## Commands
