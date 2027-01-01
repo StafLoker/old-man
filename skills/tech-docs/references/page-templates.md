@@ -1,6 +1,6 @@
 # Page templates: technical docs
 
-Skeletons, not forms. Skip a section with no content for this system, and say so in one line if the absence is not obvious. Keep the order.
+Skeletons, not forms. Skip a section with no content for this system, and say so in one line if the absence is not obvious. Keep the order. The `verified:` line is for repo docs: a docs site dates the page in its generator's field instead.
 
 ## Architecture overview
 
@@ -53,7 +53,6 @@ Detailed docs live in <repo link>; this page is the summary.
 ## Runs where      host, ports, storage: what an operator needs to place it
 ## Depends on      the components it calls and those that call it
 ## More            links into its repo docs
-verified: <date>
 ```
 
 ## Section index (docs site)
@@ -225,7 +224,7 @@ In every repository; a repo links to the site's glossary when there is one. One 
 - Easily confused terms point at each other: "Not to be confused with **report** (the table setting)".
 - Names match what the user sees in the interface.
 - Alphabetical, or grouped by area (data, operations, roles) when long. The system's roles belong here.
-- Ends with `verified:` like any page.
+- Ends with `verified:` like any page of repo docs.
 
 ## Filesystem
 

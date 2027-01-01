@@ -39,10 +39,10 @@ Skill mode **Fix**: report the findings, then repair them. Keep the facts as the
 
 ## update `[git ref]`
 
-Skill mode **Update** over `[git ref]..HEAD`. Default: from the oldest `verified:` date in the docs. Run it per finished change or release, not per commit. Read a long range as in step 1 of `commands/changelog.md`.
+Skill mode **Update** over `[git ref]..HEAD`. Default: from the oldest page date (`verified:`, or the last-update date of a docs site). Run it per finished change or release, not per commit. Read a long range as in step 1 of `commands/changelog.md`.
 
 ## Every action
 
 - End-user docs are another skill: say that it is the playbook `commands/manual.md` and stop. The README too: `commands/write-readme.md`.
-- Mark what you could not confirm `TODO(author): <what to confirm>`. Pages end with `verified: <today, YYYY-MM-DD>`, the date only.
+- Mark what you could not confirm `TODO(author): <what to confirm>`. Date each page written or updated with today, as the skill says: `verified:` in repo docs, the last-update field in a docs site.
 - Report the pages changed, added or removed, and every `TODO(author)` item.

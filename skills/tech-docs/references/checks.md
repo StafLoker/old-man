@@ -41,7 +41,7 @@ Fine today; misleading after the next change, or slower than needed.
 17. **Volatile identifiers in explanations:** file names, function names, constants, line numbers in prose or folder trees break silently on refactor. Exception: the function a design page mirrors. *Fix:* describe the behaviour or responsibility; link the source for exact names.
 18. **Copied volatile values:** full config samples, schemas or version lists pasted, not linked. *Fix:* link the source of truth or generate.
 19. **Unpinned versions:** "latest", "newest release", unversioned image tags. *Fix:* pin.
-20. **`verified:` missing or stale,** only if the project uses the convention; otherwise propose it once in the report, do not flag every page.
+20. **Page date missing or stale:** `verified:` at the end in repo docs; in a docs site the generator's last-update field, shown on the page (a `verified:` line there, or the display left off, is a finding). Only if the project dates its pages; otherwise propose it once in the report, do not flag every page.
 21. **One thing, several names,** or prose words in another language where the doc language has a normal term. *Fix:* glossary term everywhere; foreign words only for code, protocols, product names and established terms.
 22. **Sentence read twice:** several ideas, chains of asides, nested clauses. Long sentences are where to look, but length alone is not the problem. *Fix:* one idea per sentence.
 23. **Diagram answers no single question:** mixes structure and flow, too many boxes, or replaces the sentence stating the point. *Fix:* one question per diagram, named in the caption; split.

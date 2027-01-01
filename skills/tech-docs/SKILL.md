@@ -99,11 +99,11 @@ A page for each item below the system has. Repo docs describe the component; a s
 
 ## Mode: Update
 
-1. Take the change set the docs must catch up with: ref or branch the user gives, else commits since the oldest `verified:` date (`git log --since`); for a site, commits of each repository it documents.
+1. Take the change set the docs must catch up with: ref or branch the user gives, else commits since the oldest page date (`verified:`, or the site's last-update date; `git log --since`); for a site, commits of each repository it documents.
 2. Keep **documentation-relevant** changes: new, removed or renamed component, interface, option, default, error, dependency, port, build step or deployment requirement. Pure refactors change no page.
 3. Find affected pages: search the docs for old names, then by the components each page describes. Edit only those.
 4. Add pages for new components; mark those of removed ones. A changed decision gets a *new* record superseding the old: an accepted decision is history.
-5. Update `verified`. Report pages changed, added, removed, changes with no page home, `TODO(author)` items.
+5. Update the page dates. Report pages changed, added, removed, changes with no page home, `TODO(author)` items.
 
 ## Writing rules
 
@@ -127,7 +127,7 @@ Docs rot when they name things that change:
 - Describe behaviour and responsibilities; name a function or constant only where a design page mirrors it.
 - Link the source of truth for volatile values (schema, config sample, OpenAPI file), don't copy; pin versions, since "latest" changes under the reader; several supported versions, docs per version.
 - Say each fact once; link elsewhere.
-- End each page with `verified:` and the date only (`verified: 2026-12-15`): a commit hash is stale next day. Update mode starts from the oldest date.
+- Date each page you write or update, date only (a commit hash is stale next day). Repo docs: last line `verified: 2026-12-15`. Docs site: no such line, the generator's own last-update field or setting; check its configuration shows the date on the page, often off by default.
 
 ## References
 
