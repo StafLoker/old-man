@@ -5,6 +5,12 @@ All notable changes to the plugin are documented here. The style linter has its 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and the plugin's releases are tagged by date, `v<year>.<month>.<day>`.
 
+## [Unreleased]
+
+### Added
+
+- **`/old-man:tests`** creates, reviews, updates or deletes tests with the test rules of `project-conventions` (#14).
+
 ## [2026.12.27] - 2026-12-27
 
 ### Added

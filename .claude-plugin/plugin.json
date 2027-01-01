@@ -1,6 +1,6 @@
 {
   "name": "old-man",
-  "description": "Disciplined, no-nonsense software engineering for coding agents: code discipline with a style linter (old-man), conventions by topic for projects and servers, UI/UX patterns, notebooks, project planning, and READMEs and documentation. Commands for review, fix, commit, repository setup, changelog and release notes.",
+  "description": "Disciplined, no-nonsense software engineering for coding agents: code discipline with a style linter (old-man), conventions by topic for projects and servers, UI/UX patterns, notebooks, project planning, and READMEs and documentation. Commands for review, fix, tests, commit, repository setup, changelog and release notes.",
   "version": "2026.12.27",
   "author": {
     "name": "StafLoker",

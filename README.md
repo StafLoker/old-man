@@ -47,6 +47,7 @@ Step-by-step playbooks in [`commands/`](commands/). Claude Code runs them as sla
 | --- | --- |
 | `/old-man:review [path \| git ref]` | Reviews code against the `old-man` rules: runs `oml`, then looks for what a linter cannot see. One line per finding, nothing is changed |
 | `/old-man:fix [path \| git ref]` | Runs `oml` and fixes what it reports, until it reports nothing. Behaviour does not change |
+| `/old-man:tests <create\|review\|update\|delete> [target]` | Creates, reviews, updates or deletes tests with the test rules of `project-conventions` |
 | `/old-man:commit [reason]` | Commits what is staged with a Conventional Commits message written from the diff, with no mention of an agent |
 | `/old-man:prompt <rough prompt>` | Rewrites a rough prompt into a clear one, using the repository's `AGENTS.md`, `CONTRIBUTING.md` and `README.md`. Does not run it |
 | `/old-man:init [kit]` | Sets up the repository with the base-repository kit (git and editor config, pre-commit, CI, issue templates, agent and project documents), or updates one that already has some of it |

@@ -34,6 +34,7 @@ The files in `commands/` are step-by-step tasks: read the file and follow it, wi
 | --- | --- |
 | Review code against the rules, numbered findings with a verdict | `commands/review.md` |
 | Fix what the linter reports, until it reports nothing | `commands/fix.md` |
+| Create, review, update or delete tests | `commands/tests.md` |
 | Commit the staged changes with a Conventional Commits message | `commands/commit.md` |
 | Add a CHANGELOG entry from the git changes | `commands/changelog.md` |
 | Add release notes for the people who use the software | `commands/whats-new.md` |
