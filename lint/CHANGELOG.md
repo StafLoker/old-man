@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Its releases are tagged `lint-v<version>`, apart from the plugin's.
 
+## [Unreleased]
+
+### Changed
+
+- `file-order` asks every language for the constants first, then the global variables, and both above the types and functions of the file. A declaration that uses a type or function of the file stays below it; in Go, only the constants of a type (an `iota` enum) and `var _` do. JavaScript and TypeScript are now ordered at the top of a file too.
+
 ## [0.2.0] - 2026-12-25
 
 ### Added

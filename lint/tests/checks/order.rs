@@ -110,6 +110,83 @@ fn a_constant_after_a_function_is_found() {
 }
 
 #[test]
+fn a_go_constant_or_var_after_a_type_is_found_unless_it_is_of_that_type() {
+    let late = [
+        "package p\n\ntype K struct{}\n\nvar (\n\tErrA = errors.New(\"a\")\n)\n",
+        "package p\n\ntype K struct{}\n\nconst max = 3\n",
+        "package p\n\nfunc F() {}\n\nvar x = 1\n",
+        "package p\n\ntype K struct{}\n\nvar def *K\n",
+    ];
+    let clean = [
+        "package p\n\nvar ErrA = errors.New(\"a\")\n\ntype K struct{}\n",
+        "package p\n\ntype K int\n\nconst (\n\tA K = iota\n\tB\n)\n",
+        "package p\n\ntype K struct{}\n\nvar _ Handler = (*K)(nil)\n",
+    ];
+
+    for source in late {
+        assert_eq!(lines(SupportLang::Go, source).len(), 1, "{source}");
+    }
+    for source in clean {
+        assert!(lines(SupportLang::Go, source).is_empty(), "{source}");
+    }
+}
+
+#[test]
+fn a_global_goes_below_the_constants_and_above_the_code() {
+    let late = [
+        (SupportLang::Python, "def f():\n    pass\n\ncache = {}\n"),
+        (SupportLang::Python, "cache = {}\nMAX = 3\n"),
+        (SupportLang::Python, "class K:\n    pass\n\nMAX = 3\n"),
+        (SupportLang::Go, "package p\n\nvar x = 1\n\nconst Max = 3\n"),
+        (SupportLang::C, "void f(void) {}\n\nstatic int count;\n"),
+        (SupportLang::Cpp, "int count = 0;\nconst int MAX = 3;\n"),
+        (
+            SupportLang::Rust,
+            "struct K;\n\nstatic mut COUNT: i32 = 0;\n",
+        ),
+        (SupportLang::Kotlin, "fun f() {}\n\nvar count = 0\n"),
+        (
+            SupportLang::JavaScript,
+            "function f() {}\n\nlet count = 0;\n",
+        ),
+        (
+            SupportLang::TypeScript,
+            "export let count = 0;\nexport const MAX = 3;\n",
+        ),
+    ];
+    let clean = [
+        (
+            SupportLang::Python,
+            "MAX = 3\ncache = {}\n\ndef f():\n    pass\n",
+        ),
+        (SupportLang::Python, "class K:\n    pass\n\ndefault = K()\n"),
+        (
+            SupportLang::C,
+            "struct k { int a; };\n\nstatic struct k one;\nextern int other;\n",
+        ),
+        (
+            SupportLang::Rust,
+            "enum K { A }\n\nconst ALL: [K; 1] = [K::A];\n",
+        ),
+        (
+            SupportLang::Kotlin,
+            "val max = 3\nvar count = 0\n\nfun f() {}\n",
+        ),
+        (
+            SupportLang::JavaScript,
+            "const a = 1;\nconst f = () => a;\nconst g = wrap(f);\n",
+        ),
+    ];
+
+    for (lang, source) in late {
+        assert_eq!(lines(lang, source).len(), 1, "{lang:?}: {source}");
+    }
+    for (lang, source) in clean {
+        assert!(lines(lang, source).is_empty(), "{lang:?}: {source}");
+    }
+}
+
+#[test]
 fn an_attribute_after_a_method_is_found() {
     let cases = [
         (

@@ -52,7 +52,18 @@ impl Order for RustOrder {
             && !def.children().any(|c| c.kind() == "visibility_modifier")
     }
 
+    fn is_definition(&self, def: &N) -> bool {
+        matches!(
+            def.kind().as_ref(),
+            "struct_item" | "enum_item" | "union_item" | "trait_item" | "type_item" | "impl_item"
+        )
+    }
+
     fn is_constant(&self, def: &N) -> bool {
-        matches!(def.kind().as_ref(), "const_item" | "static_item")
+        matches!(def.kind().as_ref(), "const_item" | "static_item") && !self.is_global(def)
+    }
+
+    fn is_global(&self, def: &N) -> bool {
+        def.kind() == "static_item" && def.children().any(|c| c.kind() == "mutable_specifier")
     }
 }

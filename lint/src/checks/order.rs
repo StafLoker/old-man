@@ -20,25 +20,23 @@ pub fn check(file: &ParsedFile, root: &Tree) -> Vec<Finding> {
     out
 }
 
-/// Constants are read only at the top of a file and attributes only in a class; a public function
+/// Constants and globals are read only at the top of a file and attributes only in a class; a public function
 /// after a private one is reported once per container, at the first.
 fn misplaced(file: &ParsedFile, spec: &dyn Order, container: &N) -> Vec<Finding> {
     let items: Vec<Item> = unwrapped(spec, container)
         .into_iter()
         .map(|member| Item {
-            def: member.field("definition").unwrap_or_else(|| member.clone()),
+            def: member
+                .field("definition")
+                .or_else(|| member.field("declaration"))
+                .unwrap_or_else(|| member.clone()),
             member,
         })
         .collect();
     let mut out = Vec::new();
 
     if container.parent().is_none() || spec.scopes().contains(&container.kind().as_ref()) {
-        out.extend(late_data(
-            file,
-            &items,
-            |def| spec.is_constant(def),
-            "this constant is declared after a function. Put the constants at the top of the file.",
-        ));
+        out.extend(late_top_data(file, &items));
     } else {
         out.extend(late_data(
             file,
@@ -75,6 +73,66 @@ struct Item<'r> {
     def: N<'r>,
 }
 
+/// Constants, then global variables, then everything else.
+fn late_top_data(file: &ParsedFile, items: &[Item]) -> Vec<Finding> {
+    let spec = file.language.order;
+    let mut above = Vec::new();
+    let mut after_definition = false;
+    let mut after_global = false;
+    let mut out = Vec::new();
+
+    for item in items {
+        let def = &item.def;
+
+        if spec.is_function(def) || spec.is_definition(def) {
+            after_definition = true;
+            above.extend(defined_name(def));
+        } else {
+            let constant = spec.is_constant(def);
+            let global = spec.is_global(def);
+            let message = match (constant, global) {
+                (true, _) if after_definition => Some(
+                    "this constant is declared too late. Put the constants at the top of the file.",
+                ),
+                (_, true) if after_definition => Some(
+                    "this global variable is declared too late. Put it at the top of the file, below the constants.",
+                ),
+                (true, _) if after_global => {
+                    Some("this constant comes after a global variable. Put the constants first.")
+                }
+                _ => None,
+            };
+
+            after_global = after_global || global;
+            if let Some(message) = message
+                && !spec.stays(def, &above)
+            {
+                out.push(finding(file, item, message));
+            }
+        }
+    }
+    out
+}
+
+/// The name a definition gives: its own, or that of the declarator or spec it holds.
+fn defined_name(def: &N) -> Option<String> {
+    def.field("name")
+        .or_else(|| def.field("declarator"))
+        .or_else(|| def.children().find_map(|child| child.field("name")))
+        .or_else(|| {
+            def.children()
+                .find(|c| matches!(c.kind().as_ref(), "type_identifier" | "simple_identifier"))
+        })
+        .map(|name| name.text().to_string())
+}
+
+fn finding(file: &ParsedFile, item: &Item, message: &str) -> Finding {
+    let text = item.def.text();
+    let head = text.lines().next().unwrap_or("").trim();
+
+    Finding::new(file, &item.member, FILE_ORDER, message.into()).about(head)
+}
+
 fn late_data(
     file: &ParsedFile,
     items: &[Item],
@@ -85,12 +143,7 @@ fn late_data(
         .iter()
         .skip_while(|item| !file.language.order.is_function(&item.def))
         .filter(|item| is_data(&item.def))
-        .map(|item| {
-            let text = item.def.text();
-            let head = text.lines().next().unwrap_or("").trim();
-
-            Finding::new(file, &item.member, FILE_ORDER, message.into()).about(head)
-        })
+        .map(|item| finding(file, item, message))
         .collect()
 }
 

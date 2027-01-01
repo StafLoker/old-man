@@ -58,23 +58,35 @@ impl Order for PythonOrder {
         name.starts_with('_') && !(name.starts_with("__") && name.ends_with("__"))
     }
 
+    fn is_definition(&self, def: &N) -> bool {
+        def.kind() == "class_definition"
+    }
+
     fn is_constant(&self, def: &N) -> bool {
-        is_upper_assignment(def)
+        assigned_name(def).is_some_and(|name| {
+            name.chars().any(|c| c.is_ascii_uppercase())
+                && name
+                    .chars()
+                    .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
+        })
+    }
+
+    /// A lowercase name; `__all__` and the other dunders are contract.
+    fn is_global(&self, def: &N) -> bool {
+        assigned_name(def).is_some_and(|name| {
+            name.trim_start_matches('_')
+                .starts_with(|c: char| c.is_ascii_lowercase())
+                && !name.starts_with("__")
+        })
     }
 }
 
-fn is_upper_assignment(def: &N) -> bool {
-    def.kind() == "expression_statement"
-        && def
-            .children()
-            .find(|c| c.kind() == "assignment")
-            .and_then(|assignment| assignment.field("left"))
-            .is_some_and(|name| {
-                name.kind() == "identifier"
-                    && name.text().chars().any(|c| c.is_ascii_uppercase())
-                    && name
-                        .text()
-                        .chars()
-                        .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
-            })
+/// The plain name a statement assigns, if it is an assignment to one.
+fn assigned_name(def: &N) -> Option<String> {
+    def.children()
+        .find(|c| c.kind() == "assignment")
+        .filter(|_| def.kind() == "expression_statement")
+        .and_then(|assignment| assignment.field("left"))
+        .filter(|name| name.kind() == "identifier")
+        .map(|name| name.text().to_string())
 }

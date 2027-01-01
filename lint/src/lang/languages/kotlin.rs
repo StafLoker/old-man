@@ -39,7 +39,7 @@ pub const KOTLIN: Language = Language {
     order: &KotlinOrder,
 };
 
-/// The `private` modifier makes a function private; `const val` is a constant.
+/// The `private` modifier makes a function private; a `val` with no getter is a constant.
 struct KotlinOrder;
 
 impl Order for KotlinOrder {
@@ -55,11 +55,33 @@ impl Order for KotlinOrder {
         has_modifier(def, "private")
     }
 
+    fn is_definition(&self, def: &N) -> bool {
+        matches!(
+            def.kind().as_ref(),
+            "class_declaration" | "object_declaration" | "type_alias"
+        )
+    }
+
     fn is_constant(&self, def: &N) -> bool {
-        def.kind() == "property_declaration" && has_modifier(def, "const")
+        def.kind() == "property_declaration" && keyword(def).as_deref() == Some("val")
+    }
+
+    fn is_global(&self, def: &N) -> bool {
+        def.kind() == "property_declaration" && keyword(def).as_deref() == Some("var")
     }
 
     fn is_field(&self, def: &N) -> bool {
         def.kind() == "property_declaration"
     }
+}
+
+/// `val` or `var`; none for a property computed by a getter, which is read like a function.
+fn keyword(def: &N) -> Option<String> {
+    let computed = def.children().any(|c| c.kind() == "getter")
+        || def.next().is_some_and(|next| next.kind() == "getter");
+
+    def.dfs()
+        .map(|node| node.text().to_string())
+        .find(|text| text == "val" || text == "var")
+        .filter(|_| !computed)
 }

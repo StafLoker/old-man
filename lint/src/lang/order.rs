@@ -4,7 +4,8 @@ use super::ast::N;
 
 /// What `file-order` asks of a language: a unit struct that implements `containers`, `functions`
 /// and the predicates that apply; the defaults say "none". Per container, in the order written:
-/// - a constant after the first function goes first (only in a file or a scope);
+/// - a constant or a global variable after the first function or definition, and a constant after a
+///   global variable, go first (only in a file or a scope), unless `stays` says they cannot;
 /// - an attribute after the first function goes first (only in a class);
 /// - the first public function after a private one is reported.
 pub trait Order: Sync {
@@ -27,6 +28,24 @@ pub trait Order: Sync {
 
     fn is_function(&self, def: &N) -> bool {
         self.functions().contains(&def.kind().as_ref())
+    }
+
+    /// Whether `def` is a definition, besides the functions, that the data of a file goes above: a
+    /// type, a function bound to a name.
+    fn is_definition(&self, _def: &N) -> bool {
+        false
+    }
+
+    /// Whether `def` declares a variable of the file that can change.
+    fn is_global(&self, _def: &N) -> bool {
+        false
+    }
+
+    /// Whether a declaration has to stay below the definitions named in `above`: it uses one.
+    fn stays(&self, def: &N, above: &[String]) -> bool {
+        def.dfs().any(|node| {
+            node.kind().contains("identifier") && above.iter().any(|name| name == &node.text())
+        })
     }
 
     /// Whether a function is private, as the file itself says. Nothing is private by default.

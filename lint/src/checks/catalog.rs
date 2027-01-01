@@ -118,7 +118,7 @@ pub const CHECKS: &[CheckInfo] = &[
     CheckInfo {
         id: order::FILE_ORDER,
         scope: Scope::Every,
-        summary: "a constant or an attribute declared after a function, or a public function after a private one",
+        summary: "a constant or a global declared after code, a constant after a global, an attribute after a method, or a public function after a private one",
         parameters: "",
         why: "A reader going top to bottom should meet the constants and the public surface first and the details after. A public member below the private ones is found by reading past them.",
         bad: "def _clean(x): ...\n\ndef load(path): ...",

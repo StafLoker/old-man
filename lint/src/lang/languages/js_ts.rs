@@ -63,13 +63,13 @@ pub const TYPESCRIPT: Language = Language {
     order: &JsLikeOrder,
 };
 
-/// `private` or `#name` makes a method private. Only class bodies are read: a top-level function
-/// is public by `export`.
+/// `private` or `#name` makes a method private. A top-level function is public by `export`, so at
+/// the top of a file only the data is ordered: `const`, then `let` and `var`.
 struct JsLikeOrder;
 
 impl Order for JsLikeOrder {
     fn containers(&self) -> &'static [&'static str] {
-        &["class_body"]
+        &["program", "class_body"]
     }
 
     fn functions(&self) -> &'static [&'static str] {
@@ -84,10 +84,46 @@ impl Order for JsLikeOrder {
                 .is_some_and(|name| name.kind() == "private_property_identifier")
     }
 
+    fn is_definition(&self, def: &N) -> bool {
+        matches!(
+            def.kind().as_ref(),
+            "function_declaration"
+                | "generator_function_declaration"
+                | "class_declaration"
+                | "abstract_class_declaration"
+                | "interface_declaration"
+                | "type_alias_declaration"
+                | "enum_declaration"
+        ) || binds_a_function(def)
+    }
+
+    fn is_constant(&self, def: &N) -> bool {
+        def.kind() == "lexical_declaration"
+            && def.text().starts_with("const")
+            && !binds_a_function(def)
+    }
+
+    fn is_global(&self, def: &N) -> bool {
+        def.kind() == "variable_declaration"
+            || (def.kind() == "lexical_declaration" && def.text().starts_with("let"))
+    }
+
     fn is_field(&self, def: &N) -> bool {
         matches!(
             def.kind().as_ref(),
             "public_field_definition" | "field_definition"
         )
     }
+}
+
+/// `const load = () => {}`: a function, though it is declared like data.
+fn binds_a_function(def: &N) -> bool {
+    def.children()
+        .filter_map(|declarator| declarator.field("value"))
+        .any(|value| {
+            matches!(
+                value.kind().as_ref(),
+                "arrow_function" | "function_expression"
+            )
+        })
 }

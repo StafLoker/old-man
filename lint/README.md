@@ -75,7 +75,7 @@ Exit code `0` means no findings, `1` findings, `2` bad arguments or a file that 
 | `generic-error`                   | A generic error type: `raise Exception`, `throw new Error`, `Result<_, String>` and the like            |
 | `declare-at-top`                  | More than 3 locals and one declared after the first statement of logic (C, C++, Go, Java, Rust, Kotlin) |
 | `single-use-variable`             | A variable written once and only handed on in the next statement: `return x`, `y = x`                   |
-| `file-order`                      | A constant or an attribute after a function, or a public function after a private one                   |
+| `file-order`                      | A constant or a global after a type or a function, a constant after a global, an attribute after a method, or a public function after a private one |
 | `complexity`                      | A function with a cyclomatic complexity above 10                                                        |
 | `duplication`                     | Functions that are almost the same; one finding per group                                               |
 | `unused-ignore`                   | An `oml-ignore` comment that names no check, or finds nothing on its line or the code below it          |

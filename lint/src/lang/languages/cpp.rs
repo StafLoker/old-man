@@ -68,8 +68,16 @@ impl Order for CppOrder {
         in_private_section(def)
     }
 
+    fn is_definition(&self, def: &N) -> bool {
+        c::is_c_type(def) || matches!(def.kind().as_ref(), "class_specifier" | "alias_declaration")
+    }
+
     fn is_constant(&self, def: &N) -> bool {
         c::is_c_constant(def)
+    }
+
+    fn is_global(&self, def: &N) -> bool {
+        c::is_c_global(def)
     }
 
     fn is_field(&self, def: &N) -> bool {

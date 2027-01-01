@@ -66,8 +66,16 @@ impl Order for COrder {
         WRAPPERS
     }
 
+    fn is_definition(&self, def: &N) -> bool {
+        is_c_type(def)
+    }
+
     fn is_constant(&self, def: &N) -> bool {
         is_c_constant(def)
+    }
+
+    fn is_global(&self, def: &N) -> bool {
+        is_c_global(def)
     }
 }
 
@@ -83,6 +91,23 @@ pub(super) fn declared_name<'r>(def: &N<'r>) -> Option<N<'r>> {
         declarator = declarator.and_then(|d| inner_declarator(&d));
     }
     declarator.and_then(|d| d.field("declarator"))
+}
+
+pub(super) fn is_c_type(def: &N) -> bool {
+    matches!(
+        def.kind().as_ref(),
+        "type_definition" | "struct_specifier" | "union_specifier" | "enum_specifier"
+    )
+}
+
+/// A variable the file owns: not a constant, a prototype or an `extern` declaration.
+pub(super) fn is_c_global(def: &N) -> bool {
+    def.kind() == "declaration"
+        && declared_name(def).is_none()
+        && !is_c_constant(def)
+        && !def
+            .children()
+            .any(|c| c.kind() == "storage_class_specifier" && c.text() == "extern")
 }
 
 pub(super) fn is_c_constant(def: &N) -> bool {
