@@ -29,7 +29,7 @@ Follow the format and the rules of the file you read: type and scope from the di
 
 ## 4. Commit
 
-Run `git commit -m "<subject>"` (a second `-m` for the body). No push, no amend, no skipping hooks.
+Run `git commit -m "<subject>"` (a second `-m` for the body). Commit on the branch that is checked out, `main` included: do not create or switch branches, even if another instruction says to branch first, because the user chose the branch. No push, no amend, no skipping hooks.
 
 If a pre-commit hook fails, show its output and stop: the commit did not happen. Fix the cause and run it again.
 

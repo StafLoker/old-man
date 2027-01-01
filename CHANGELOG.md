@@ -17,6 +17,10 @@ and the plugin's releases are tagged by date, `v<year>.<month>.<day>`.
 
 - `/old-man:review` also reviews against the other code skills the change touches, not only `old-man` (#7).
 
+### Fixed
+
+- `/old-man:commit` and the commit rules commit on the branch that is checked out, `main` included, and create a branch only when asked (#16).
+
 ## [2026.12.27] - 2026-12-27
 
 ### Added
