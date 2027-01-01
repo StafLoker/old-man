@@ -43,6 +43,7 @@ The files in `commands/` are step-by-step tasks: read the file and follow it, wi
 | Write or update the README | `commands/readme.md` |
 | Write or update the technical docs | `commands/tech-docs.md` |
 | Write or update the user manual | `commands/user-manual.md` |
+| Write or update a Jupyter notebook | `commands/notebook.md` |
 
 ## Commands
 
