@@ -66,7 +66,7 @@ pre-commit run --all-files                                                      
 | --- | --- |
 | `skills/` | One folder per skill: `SKILL.md` and its `references/`. A skill may name another skill, never depend on its files being installed |
 | `commands/` | Playbooks, one file each. They refer to skills by path |
-| `hooks/` | `hooks.json` and `docs-rules.js`, for Claude Code only |
+| `hooks/` | `hooks.json`, `docs-rules.js` and `code-rules.js` (they share `inject.js`), for Claude Code only |
 | `lint/` | The `oml` crate with its own `CHANGELOG.md`, tests and releases |
 | `refs/` | Other projects kept for reading; ignored by git, do not edit |
 

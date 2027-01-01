@@ -10,6 +10,7 @@ and the plugin's releases are tagged by date, `v<year>.<month>.<day>`.
 ### Added
 
 - **`/old-man:tests`** creates, reviews, updates or deletes tests with the test rules of `project-conventions` (#14).
+- **Convention skills on the first draft:** in Claude Code, a prompt or an edit about code puts `project-conventions`, `backend-conventions` or `ui-ux` in front of the agent once per session, as the documentation skills already were (#8).
 
 ### Changed
 

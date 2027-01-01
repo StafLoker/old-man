@@ -37,7 +37,7 @@ Each skill is a folder with a `SKILL.md` and a `references/` folder the agent op
 - **[user-manual](skills/user-manual/SKILL.md)**: end-user documentation: task-first pages, numbered steps with a visible result, troubleshooting.
 - **[notebooks](skills/notebooks/SKILL.md)**: Jupyter notebooks for models and experiments that explain themselves, from the question to a conclusion that answers it.
 
-In Claude Code the plugin also ships hooks (`hooks/hooks.json`): the rules of `old-man` are injected at session start, every prompt gets a short reminder, and a prompt or an edit about documentation injects the rules of the matching docs skill once per session.
+In Claude Code the plugin also ships hooks (`hooks/hooks.json`): the rules of `old-man` are injected at session start, every prompt gets a short reminder, and a prompt or an edit injects the rules of the skills it touches, once per session: the docs skill for documentation; `project-conventions`, `backend-conventions` and `ui-ux` for code.
 
 # Commands
 
